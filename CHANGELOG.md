@@ -2,6 +2,12 @@
 
 Verzije: MAJOR.MINOR. Pri svakom izdanju ažuriraj `<meta name="app-version">`, `#app-version` u index.html i `CACHE_NAME` u sw.js.
 
+## 1.3 — 2026-12-05
+- Izbačeno "Nedim/Azra kupuje": aktivan profil (N/A u zaglavlju) je ujedno i kupac
+- Pri prvom pokretanju bira se profil
+- Rad kao prava app: manifest `fullscreen` (bez Android navigacije), Back dugme ostaje u aplikaciji
+- Brzi unos spiska je jedno polje koje ostaje fokusirano nakon dodavanja
+
 ## 1.2 — 2026-12-05
 - Lista redizajnirana za zajedničku kupovinu: brzi unos spiska (više stavki odjednom), brojač "Još treba uzeti X od Y"
 - Svaka stavka prikazuje ko ju je dodao i ko ju je uzeo; uzete stavke idu u zasebnu grupu "Uzeto"

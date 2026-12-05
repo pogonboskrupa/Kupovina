@@ -2,10 +2,10 @@
 <html lang="bs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Kupovina — Porodica Ćehić</title>
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="1.2">
+<meta name="app-version" content="1.3">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -682,12 +682,19 @@ body.light .nav-item.active::before{background:#4a6a00}
 .by-dot{width:8px;height:8px;border-radius:50%}
 .done-group{opacity:.75;margin-top:6px}
 .all-done{text-align:center;padding:22px;color:var(--accent);font-weight:600;background:var(--surface);border:1px dashed var(--accent);border-radius:var(--r-md);margin-bottom:12px}
-.buyer-hint{font-size:.8rem;color:var(--accent3);margin:0 2px 8px}
+/* app-like */
+html,body{overscroll-behavior:none;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+.hav{font:inherit;font-family:'Syne',sans-serif;font-weight:800;opacity:.4;transition:opacity .2s,transform .2s,box-shadow .2s;cursor:pointer}
+.hav.on{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px currentColor;transform:scale(1.05)}
+.hav.n.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--nedim)}
+.hav.a.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--azra)}
 /* quick add */
 .quick-add{display:flex;gap:8px;align-items:flex-end;margin-bottom:12px}
-.quick-add textarea{flex:1;resize:none;padding:13px 14px;min-height:50px;max-height:120px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font-family:inherit;font-size:1rem;line-height:1.3;outline:none;transition:border-color .2s,box-shadow .2s}
-.quick-add textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,245,53,.15)}
-.quick-add textarea::placeholder{color:var(--muted);font-size:.88rem}
+.quick-add input{flex:1;min-width:0;padding:13px 14px;min-height:50px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font-family:inherit;font-size:1rem;line-height:1.3;outline:none;transition:border-color .2s,box-shadow .2s}
+.quick-add input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,245,53,.15)}
+.quick-add input::placeholder{color:var(--muted);font-size:.88rem}
 .qa-btn{width:50px;height:50px;flex-shrink:0;border:none;border-radius:var(--r-md);background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
 .qa-btn:active{transform:scale(.94)}
 .qa-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
@@ -730,8 +737,8 @@ body.light .nav-item.active::before{background:#4a6a00}
   </h1>
   <div class="header-avatars" style="gap:6px;align-items:center">
     <button class="theme-toggle" onclick="toggleTheme()" title="Svijetli/tamni mod" id="theme-btn">☀️</button>
-    <div class="hav n" onclick="sw('profil');setProfile('Nedim')" title="Nedimov profil">N</div>
-    <div class="hav a" onclick="sw('profil');setProfile('Azra')"  title="Azrin profil">A</div>
+    <button class="hav n" id="hav-nedim" onclick="selectBuyer('Nedim')" title="Profil: Nedim" aria-label="Profil Nedim">N</button>
+    <button class="hav a" id="hav-azra" onclick="selectBuyer('Azra')" title="Profil: Azra" aria-label="Profil Azra">A</button>
   </div>
 </div>
 
@@ -740,15 +747,6 @@ body.light .nav-item.active::before{background:#4a6a00}
 <div class="page active" id="page-list">
   <div class="imp-banner" id="imp-banner">
     📥 <strong>Lista primljena!</strong> Uvezeno <span id="imp-count">0</span> novih namirnica.
-  </div>
-  <div class="buyer-hint" id="buyer-hint">Odaberi ko si — drugi vidi ko je u radnji i ko je šta dodao.</div>
-  <div class="buyer-bar">
-    <button class="buyer-btn" id="btn-nedim" onclick="selectBuyer('Nedim')">
-      <div class="bav">N</div>Nedim kupuje
-    </button>
-    <button class="buyer-btn" id="btn-azra" onclick="selectBuyer('Azra')">
-      <div class="bav">A</div>Azra kupuje
-    </button>
   </div>
   <div class="live-bar">
     <div class="lb-main">
@@ -764,9 +762,9 @@ body.light .nav-item.active::before{background:#4a6a00}
     </div>
   </div>
   <div id="suggestions-section"></div>
-  <form class="quick-add" id="quick-add" onsubmit="return addSpisak(event)">
-    <textarea id="qa-input" rows="1" placeholder="Dodaj na spisak… (više stavki: odvoji zarezom ili novim redom)" enterkeyhint="done" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addSpisak(event)}"></textarea>
-    <button type="submit" class="qa-btn" aria-label="Dodaj"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <form class="quick-add" id="quick-add" onsubmit="return addSpisak(event)" autocomplete="off">
+    <input type="text" id="qa-input" placeholder="Šta treba kupiti? (više: zarezom)" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" onpaste="onSpisakPaste(event)"/>
+    <button type="submit" class="qa-btn" aria-label="Dodaj" onmousedown="event.preventDefault()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </form>
   <div class="list-hdr">
     <div class="view-seg" role="tablist"><button id="view-cat" class="active" onclick="setListView('cat')">Kategorije</button><button id="view-store" onclick="setListView('store')">Prodavnice</button></div>
@@ -990,12 +988,24 @@ body.light .nav-item.active::before{background:#4a6a00}
   </div>
 </div>
 
+<!-- Who are you -->
+<div class="modal-ov" id="who-modal">
+  <div class="finish-modal">
+    <h2>Ko si <span>ti?</span></h2>
+    <div class="sub">Odaberi svoj profil. Možeš ga promijeniti u zaglavlju (N / A).</div>
+    <div class="buyer-select-big">
+      <button class="bsb" onclick="selectBuyer('Nedim')"><div class="bsb-avatar" style="background:var(--nedim);color:#000">N</div><div class="bsb-name" style="color:var(--nedim)">Nedim</div></button>
+      <button class="bsb" onclick="selectBuyer('Azra')"><div class="bsb-avatar" style="background:var(--azra);color:#fff">A</div><div class="bsb-name" style="color:var(--azra)">Azra</div></button>
+    </div>
+  </div>
+</div>
+
 <!-- Finish shopping modal -->
 <div class="modal-ov" id="finish-modal">
   <div class="finish-modal">
     <h2>🏁 Završi <span>kupovinu</span></h2>
-    <div class="sub">Ko je obavio kupovinu? Sačuvaće se u Rekap i Profil.</div>
-    <div class="buyer-select-big">
+    <div class="sub">Kupovinu obavlja <strong id="finish-who">—</strong>. Sačuvaće se u Rekap i Profil.</div>
+    <div class="buyer-select-big" style="display:none">
       <button class="bsb" id="bsb-nedim" onclick="selectFinishBuyer('Nedim')">
         <div class="bsb-avatar">N</div><div class="bsb-name">Nedim</div>
       </button>
@@ -1028,7 +1038,7 @@ body.light .nav-item.active::before{background:#4a6a00}
   <button class="sheet-item" onclick="sw('profil')"><span class="si-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Profil<small>Potrošnja po osobi</small></span></button>
   <button class="sheet-item" onclick="sw('catalog')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/></svg></span><span>Katalog<small>Proizvodi i cijene</small></span></button>
   <button class="sheet-item" onclick="sw('share')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></span><span>Dijeli<small>Pošalji listu porodici</small></span></button>
-  <div class="sheet-ver">Kupovina v<span id="app-version">1.2</span></div>
+  <div class="sheet-ver">Kupovina v<span id="app-version">1.3</span></div>
 </div>
 
 
@@ -1229,7 +1239,7 @@ async function initFirebase() {
     }
     startRealtimeSync();
     listenPresence();
-    if(activeBuyer)updatePresence(false);
+    if(activeBuyer)updatePresence(true);
   } catch(e) {
     setSyncStatus('offline', '📴 Offline — lokalni podaci');
     console.log('Firebase offline, using localStorage');
@@ -1277,10 +1287,16 @@ function sw(tab){
 // ════════════════════════════════════════════════
 //  BUYER
 // ════════════════════════════════════════════════
-function selectBuyer(b){activeBuyer=b;saveBuyer();updateBuyerUI();updatePresence(true);toast((b==='Nedim'?'💚 Nedim':'💗 Azra')+' je aktivan kupac');}
+function selectBuyer(b){
+  activeBuyer=b;activeProfile=b;saveBuyer();updatePresence(true);
+  document.getElementById('who-modal').classList.remove('visible');
+  updateBuyerUI();renderList();
+  if(document.getElementById('page-profil').classList.contains('active'))setProfile(b);
+  toast((b==='Nedim'?'💚 Nedim':'💗 Azra')+' — aktivan profil');
+}
 function updateBuyerUI(){
-  document.getElementById('btn-nedim').className='buyer-btn'+(activeBuyer==='Nedim'?' nedim-active':'');
-  document.getElementById('btn-azra').className='buyer-btn'+(activeBuyer==='Azra'?' azra-active':'');
+  document.getElementById('hav-nedim').classList.toggle('on',activeBuyer==='Nedim');
+  document.getElementById('hav-azra').classList.toggle('on',activeBuyer==='Azra');
   document.getElementById('finish-btn').classList.toggle('hidden',!(items.length>0&&activeBuyer));
 }
 
@@ -1304,7 +1320,6 @@ function renderList(){
   document.getElementById('lb-fill').style.width=pct+'%';
   document.getElementById('view-cat').classList.toggle('active',listView==='cat');
   document.getElementById('view-store').classList.toggle('active',listView==='store');
-  document.getElementById('buyer-hint').style.display=activeBuyer?'none':'block';
   renderSuggestions();
   if(!items.length){c.innerHTML='<div class="empty-state"><div class="icon">🛒</div><p>Spisak je prazan.<br>Upiši šta treba kupiti — druga osoba to vidi odmah.</p></div>';return;}
   const entries=items.map((item,i)=>({item,i}));
@@ -1353,6 +1368,7 @@ function delItem(e,i){e.stopPropagation();items.splice(i,1);saveItems();renderLi
 // ════════════════════════════════════════════════
 function openFinish(){
   finishBuyer=activeBuyer||'';
+  document.getElementById('finish-who').textContent=finishBuyer;
   document.getElementById('finish-total-show').textContent=items.reduce((s,i)=>s+(parseFloat(i.price)||0),0).toFixed(2)+' KM';
   applyFinishBuyerUI();
   document.getElementById('finish-modal').classList.add('visible');
@@ -1369,7 +1385,7 @@ function confirmFinish(){
   const total=items.reduce((s,i)=>s+(parseFloat(i.price)||0),0);
   history.unshift({id:Date.now(),date:new Date().toISOString(),buyer:finishBuyer,total,itemCount:items.length,items:items.map(i=>({name:i.name,price:parseFloat(i.price)||0,cat:i.cat||'ostalo'})),type:'shop'});
   saveHistory();activeBuyer=finishBuyer;saveBuyer();items=[];saveItems();closeFinish();renderList();
-  updatePresence(false);
+  updatePresence(true);
   toast('✅ Kupovina sačuvana! '+(finishBuyer==='Nedim'?'💚':'💗'));
 }
 
@@ -1693,6 +1709,12 @@ function parseSpisak(text){
     const k=t.toLowerCase();if(!t||seen.has(k))return false;seen.add(k);return true;
   });
 }
+function onSpisakPaste(e){
+  const t=(e.clipboardData||window.clipboardData).getData('text');
+  if(!/[\n\r]/.test(t))return;
+  e.preventDefault();
+  const el=e.target;el.setRangeText(t.replace(/[\r\n]+/g,', '),el.selectionStart,el.selectionEnd,'end');
+}
 function addSpisak(e){
   if(e&&e.preventDefault)e.preventDefault();
   const el=document.getElementById('qa-input');
@@ -1706,7 +1728,7 @@ function addSpisak(e){
     added++;
   });
   if(added){saveItems();renderList();}
-  el.value='';el.style.height='auto';
+  el.value='';el.focus();
   toast(added?`✓ Dodano ${added} ${added===1?'stavka':'stavki'}`+(dup?` (${dup} već na listi)`:''):'⚠️ Već na listi!');
   return false;
 }
@@ -2195,12 +2217,31 @@ checkUrl();
 renderList();
 updateBuyerUI();
 setRecBuyer('');
-document.getElementById('pt-nedim').className='pt-btn pt-nedim';
-document.getElementById('pt-azra').className='pt-btn';
+if(activeBuyer)activeProfile=activeBuyer;
+document.getElementById('pt-nedim').className='pt-btn'+(activeProfile==='Nedim'?' pt-nedim':'');
+document.getElementById('pt-azra').className='pt-btn'+(activeProfile==='Azra'?' pt-azra':'');
 // Start Firebase
 initFirebase();
+if(!activeBuyer)document.getElementById('who-modal').classList.add('visible');
+// App-like: back button stays inside the app
+(function(){
+  window.history.replaceState({k:'app'},'');window.history.pushState({k:'app'},'');
+  addEventListener('popstate',()=>{
+    window.history.pushState({k:'app'},'');
+    const sheet=document.getElementById('more-sheet');
+    if(sheet.classList.contains('visible')){closeMore();return;}
+    const mo=[...document.querySelectorAll('.modal-ov.visible')].filter(m=>m.id!=='who-modal');
+    if(mo.length){mo.forEach(m=>m.classList.remove('visible'));return;}
+    if(!document.getElementById('page-list').classList.contains('active'))sw('list');
+  });
+  const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+  if(!standalone&&/Android/i.test(navigator.userAgent)){
+    document.addEventListener('click',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});},{once:true});
+  }
+})();
 // Presence heartbeat
-setInterval(()=>{if(activeBuyer&&syncEnabled)updatePresence(items.some(i=>i.checked));},60000);
+setInterval(()=>{if(activeBuyer&&syncEnabled)updatePresence(!document.hidden);},60000);
+document.addEventListener('visibilitychange',()=>{if(activeBuyer&&syncEnabled)updatePresence(!document.hidden);});
 
 // ════════════════════════════════════════════════
 //  PWA — Service Worker & Install Prompt
