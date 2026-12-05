@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Kupovina — Porodica Ćehić</title>
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="1.4">
+<meta name="app-version" content="1.5">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -692,6 +692,40 @@ body.light .nav-item.active::before{background:#4a6a00}
 .list-hint{text-align:center;font-size:.76rem;color:var(--muted);padding:14px 0 4px}
 .ie-urgent{display:flex;align-items:center;gap:10px;font-size:.95rem;min-height:44px}
 .ie-urgent input{width:22px;height:22px;accent-color:var(--accent2)}
+/* svijetla tema: tamne hero kartice zadržavaju svijetli tekst */
+body.light .live-bar,body.light .rekap-total-card,body.light .price-hero,body.light .profile-hero{--text:#f0f0f0;--muted:#a3a3a3}
+body.light .item-card.checked{border-color:rgba(74,106,0,.35)}
+body.light .view-seg button.active,body.light .qa-btn{color:#000}
+/* responsive */
+html{overflow-x:hidden}
+body{max-width:480px;overflow-x:hidden;min-height:100vh;min-height:100dvh}
+.hdr-btn,.badge,.view-seg button,.cat-badge{white-space:nowrap}
+.list-hdr{gap:8px;flex-wrap:nowrap}
+.view-seg{flex-shrink:1;min-width:0}
+.header{gap:8px}
+.header h1{min-width:0;font-size:clamp(1.25rem,6vw,1.6rem)}
+.header h1 .ttl{min-width:0;white-space:nowrap}
+.header-avatars{flex-shrink:0}
+@media (max-width:380px){
+  .header{padding:12px 14px 8px}
+  .logo{width:34px;height:34px;border-radius:10px}.logo svg{width:19px;height:19px}
+  .hav,.theme-toggle{width:34px;height:34px;font-size:.9rem}
+  .header-avatars{gap:4px!important}
+  .page{padding-left:12px;padding-right:12px}
+  .live-bar{padding:12px 14px}.lb-count{font-size:2.4rem}
+  .rtc-amt,.prof-total{font-size:2.2rem}
+  .nav-item{font-size:.66rem}
+  .header h1{font-size:1.15rem;gap:8px}
+  .logo{width:30px;height:30px}
+  .header h1 .fam{font-size:.6rem;letter-spacing:.08em}
+}
+.row2,.row3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field input[type=date],.field input[type=number]{min-width:0}
+@media (max-height:640px){
+  .page{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 16px)}
+  .modal,.edit-modal,.finish-modal{max-height:92vh;overflow-y:auto}
+}
 /* app-like */
 html,body{overscroll-behavior:none;-webkit-touch-callout:none}
 body{-webkit-user-select:none;user-select:none}
@@ -1067,7 +1101,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   <button class="sheet-item" onclick="sw('profil')"><span class="si-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Profil<small>Potrošnja po osobi</small></span></button>
   <button class="sheet-item" onclick="sw('catalog')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/></svg></span><span>Katalog<small>Proizvodi i cijene</small></span></button>
   <button class="sheet-item" onclick="sw('share')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></span><span>Dijeli<small>Pošalji listu porodici</small></span></button>
-  <div class="sheet-ver">Kupovina v<span id="app-version">1.4</span></div>
+  <div class="sheet-ver">Kupovina v<span id="app-version">1.5</span></div>
 </div>
 
 
@@ -1178,6 +1212,7 @@ async function pushToFirebase() {
       history: history.length ? history : null,
       receipts: receipts.length ? receipts : null,
       lastUpdated: Date.now(),
+      lastClient: CLIENT_ID,
       lastDevice: navigator.userAgent.includes('Mobile') ? 'Mobitel' : 'Računar'
     });
     setSyncStatus('online', '☁️ Sačuvano · ' + new Date().toLocaleTimeString('bs',{hour:'2-digit',minute:'2-digit'}));
@@ -1193,17 +1228,7 @@ async function manualSync() {
     const snap = await db.ref(ROOT).get();
     if (snap.exists()) {
       const d = snap.val();
-      if (d.items)    { items    = d.items;    saveItemsLocal(); }
-      if (d.history)  { history  = d.history;  saveHistoryLocal(); }
-      if (d.receipts) { receipts = d.receipts; saveReceiptsLocal(); }
-      renderList();
-      const page = document.querySelector('.page.active');
-      if (page) {
-        const id = page.id.replace('page-','');
-        if (id==='rekap') renderRekap();
-        else if (id==='profil') renderProfile();
-        else if (id==='racuni') renderReceiptPage();
-      }
+      applyRemote(d);
       const when = d.lastUpdated ? new Date(d.lastUpdated).toLocaleTimeString('bs',{hour:'2-digit',minute:'2-digit'}) : '—';
       const who = d.lastDevice || '';
       setSyncStatus('online', '✓ Sync · ' + when + (who?' · '+who:''));
@@ -1224,31 +1249,37 @@ function saveHistoryLocal(){localStorage.setItem(HSK,JSON.stringify(history))}
 function saveReceiptsLocal(){localStorage.setItem(RSK,JSON.stringify(receipts))}
 
 // ── REAL-TIME LISTENER ──
+const CLIENT_ID=(()=>{let c=localStorage.getItem('kup_client_v1');if(!c){c=Math.random().toString(36).slice(2,10);localStorage.setItem('kup_client_v1',c);}return c;})();
+let lastApplied=0;
+const toArr=v=>Array.isArray(v)?v.filter(Boolean):(v&&typeof v==='object'?Object.values(v):[]);
+function applyRemote(d){
+  // null u bazi = prazna lista, pa se i praznjenje prenosi na drugi uređaj
+  items=toArr(d.items);saveItemsLocal();
+  history=toArr(d.history);saveHistoryLocal();
+  receipts=toArr(d.receipts);saveReceiptsLocal();
+  lastApplied=d.lastUpdated||lastApplied;
+  renderList();
+  const page=document.querySelector('.page.active');
+  if(page){
+    const id=page.id.replace('page-','');
+    if(id==='rekap')renderRekap();
+    else if(id==='profil')renderProfile();
+    else if(id==='racuni')renderReceiptPage();
+  }
+}
 function startRealtimeSync() {
   db.ref(ROOT).on('value', snap => {
     if (!snap.exists()) return;
     const d = snap.val();
-    // Only update if remote data is newer than what we last pushed
     const remote = d.lastUpdated || 0;
-    const local = parseInt(localStorage.getItem('kup_lastpush')||'0');
-    if (remote > local + 2000) {
-      // Remote is newer — pull it in
-      const oldLen=items.length;
-      if (d.items)    { items    = d.items;    saveItemsLocal(); }
-      if (d.history)  { history  = d.history;  saveHistoryLocal(); }
-      if (d.receipts) { receipts = d.receipts; saveReceiptsLocal(); }
-      if (d.items&&d.items.length>oldLen) showNotification('Kupovina 🛒',(d.items.length-oldLen)+' novih namirnica dodano na listu!');
-      renderList();
-      const page = document.querySelector('.page.active');
-      if (page) {
-        const id = page.id.replace('page-','');
-        if (id==='rekap') renderRekap();
-        else if (id==='profil') renderProfile();
-        else if (id==='racuni') renderReceiptPage();
-      }
-      const when = new Date(remote).toLocaleTimeString('bs',{hour:'2-digit',minute:'2-digit'});
-      setSyncStatus('online', '🔄 Ažurirano · ' + when);
-    }
+    // vlastiti echo i već primijenjene izmjene ignorišemo
+    if (d.lastClient===CLIENT_ID || remote<=lastApplied) return;
+    const oldLen=items.length;
+    applyRemote(d);
+    const n=toArr(d.items).length;
+    if (n>oldLen) showNotification('Kupovina 🛒',(n-oldLen)+' novih namirnica dodano na listu!');
+    const when = new Date(remote).toLocaleTimeString('bs',{hour:'2-digit',minute:'2-digit'});
+    setSyncStatus('online', '🔄 Ažurirano · ' + when);
   }, err => {
     setSyncStatus('offline', '📴 Offline — lokalni podaci');
   });
@@ -1277,11 +1308,6 @@ async function initFirebase() {
 }
 
 // Track last push time
-const _origPush = pushToFirebase;
-async function pushToFirebaseTracked() {
-  await _origPush();
-  localStorage.setItem('kup_lastpush', Date.now().toString());
-}
 function remem(name,price,qty,cat){priceMemory[name.toLowerCase()]={name,price:parseFloat(price),qty:qty||'',cat:cat||'ostalo'};saveMem();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function fmtDate(iso){const d=new Date(iso);const days=['Ned','Pon','Uto','Sri','Čet','Pet','Sub'];return`${days[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;}
