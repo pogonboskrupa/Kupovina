@@ -2,6 +2,12 @@
 
 Verzije: MAJOR.MINOR. Pri svakom izdanju ažuriraj `<meta name="app-version">`, `#app-version` u index.html i `CACHE_NAME` u sw.js.
 
+## 1.2 — 2026-12-05
+- Lista redizajnirana za zajedničku kupovinu: brzi unos spiska (više stavki odjednom), brojač "Još treba uzeti X od Y"
+- Svaka stavka prikazuje ko ju je dodao i ko ju je uzeo; uzete stavke idu u zasebnu grupu "Uzeto"
+- Prikaz po kategorijama ili po prodavnicama
+- Uklonjeni sedmični budžet i sedmične namirnice
+
 ## 1.1 — 2026-12-05
 - Redizajn: donja navigacija (Lista, Dodaj, Računi, Rekap, Više), SVG ikone
 - Veći fontovi i touch ciljevi, bolji kontrast

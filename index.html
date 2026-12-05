@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Kupovina — Porodica Ćehić</title>
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="1.1">
+<meta name="app-version" content="1.2">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -472,19 +472,6 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 .scan-btn.ok{background:var(--accent2);color:#000}
 .scan-btn.cancel{background:var(--surface2);color:var(--muted)}
 
-/* ── RECURRING ITEMS ── */
-.recurring-section{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:12px 14px;margin-bottom:11px}
-.recurring-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.recurring-title{font-family:'Syne',sans-serif;font-size:.74rem;font-weight:700;color:var(--accent3);text-transform:uppercase;letter-spacing:.07em}
-.recurring-add-all{padding:5px 11px;background:var(--accent3);color:#000;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:.68rem;font-weight:700;cursor:pointer;transition:transform .15s}
-.recurring-add-all:active{transform:scale(.95)}
-.recurring-chips{display:flex;flex-wrap:wrap;gap:4px}
-.rec-chip{padding:4px 9px;background:var(--surface2);border:1px solid var(--border);border-radius:15px;font-size:.68rem;color:var(--text);display:flex;align-items:center;gap:4px}
-.rec-chip-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.7rem;padding:0 2px}
-.rec-chip-del:hover{color:var(--accent2)}
-.add-recurring-btn{padding:4px 9px;background:transparent;border:1px dashed var(--accent3);border-radius:15px;font-size:.68rem;color:var(--accent3);cursor:pointer;transition:all .15s}
-.add-recurring-btn:hover{background:rgba(53,200,245,.1)}
-
 /* ── SMART SUGGESTIONS ── */
 .suggestions-bar{background:linear-gradient(135deg,#0f1a2a,#0a1020);border:1px solid var(--accent3);border-radius:12px;padding:10px 13px;margin-bottom:11px;overflow:hidden}
 .sug-title{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent3);margin-bottom:7px;font-weight:700}
@@ -518,23 +505,6 @@ body.light .sync-bar{background:#fff;border-bottom-color:#ddd}
 body.light .tabs{background:#f5f5f5}
 body.light .suggestions-bar{background:linear-gradient(135deg,#e8f4fd,#dbeef8);border-color:var(--accent3)}
 
-/* ── BUDGET ── */
-.budget-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 13px;margin-bottom:11px;display:flex;align-items:center;gap:10px}
-.budget-left{flex:1}
-.budget-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
-.budget-amt{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:800;color:var(--text)}
-.budget-remaining{font-size:.62rem;margin-top:1px}
-.budget-remaining.ok{color:var(--accent)}
-.budget-remaining.warn{color:var(--accent2)}
-.budget-remaining.over{color:#f44336}
-.budget-bar-wrap{flex:1;max-width:80px}
-.budget-prog{height:4px;background:var(--surface2);border-radius:10px;overflow:hidden}
-.budget-prog-fill{height:100%;border-radius:10px;transition:width .4s}
-.budget-prog-fill.ok{background:var(--accent)}
-.budget-prog-fill.warn{background:var(--accent2)}
-.budget-prog-fill.over{background:#f44336}
-.budget-edit-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:4px 8px;color:var(--muted);font-size:.6rem;cursor:pointer;transition:all .15s;flex-shrink:0}
-.budget-edit-btn:hover{border-color:var(--accent);color:var(--accent)}
 
 /* ══════════════════════════════════════
    DESIGN REFRESH v2
@@ -688,20 +658,39 @@ body.light .nav-item.active::before{background:#4a6a00}
 .tl-meta{font-size:.74rem}
 .cb-row,.tl-item{padding:12px 14px}
 
-/* recurring / suggestions / budget */
-.recurring-title{font-size:.82rem}
-.rec-chip{padding:7px 12px;font-size:.82rem}
-.add-recurring-btn{padding:7px 12px;font-size:.82rem}
-.recurring-add-all{padding:8px 14px;font-size:.78rem}
+/* suggestions */
 .sug-title{font-size:.72rem}
 .sug-chip{padding:8px 13px}
 .sug-name{font-size:.86rem}
 .sug-days{font-size:.7rem}
-.budget-label{font-size:.7rem}
-.budget-amt{font-size:.95rem}
-.budget-remaining{font-size:.76rem}
-.budget-edit-btn{font-size:.74rem;padding:7px 11px;min-height:34px}
 .presence-indicator{font-size:.74rem}
+
+/* shopping hero + meta */
+.live-bar{align-items:stretch}
+.lb-main{flex:1;min-width:0}
+.lb-count{font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);font-size:3rem;line-height:1;letter-spacing:-2px;margin:2px 0 8px}
+.lb-count small{font-size:1rem;font-weight:500;letter-spacing:0;color:var(--muted)}
+.lb-main .lb-bar{width:100%;height:8px;margin:0}
+.lb-money{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--text)}
+.lb-money span{font-size:1.1rem}
+.lb-right{display:flex;flex-direction:column;justify-content:center;min-width:92px}
+.view-seg{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:3px}
+.view-seg button{border:none;background:none;color:var(--muted);font-size:.8rem;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer;min-height:34px}
+.view-seg button.active{background:var(--accent);color:#000}
+.item-meta{margin-top:3px}
+.item-by{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted)}
+.by-dot{width:8px;height:8px;border-radius:50%}
+.done-group{opacity:.75;margin-top:6px}
+.all-done{text-align:center;padding:22px;color:var(--accent);font-weight:600;background:var(--surface);border:1px dashed var(--accent);border-radius:var(--r-md);margin-bottom:12px}
+.buyer-hint{font-size:.8rem;color:var(--accent3);margin:0 2px 8px}
+/* quick add */
+.quick-add{display:flex;gap:8px;align-items:flex-end;margin-bottom:12px}
+.quick-add textarea{flex:1;resize:none;padding:13px 14px;min-height:50px;max-height:120px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font-family:inherit;font-size:1rem;line-height:1.3;outline:none;transition:border-color .2s,box-shadow .2s}
+.quick-add textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,245,53,.15)}
+.quick-add textarea::placeholder{color:var(--muted);font-size:.88rem}
+.qa-btn{width:50px;height:50px;flex-shrink:0;border:none;border-radius:var(--r-md);background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.qa-btn:active{transform:scale(.94)}
+.qa-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
 
 /* modals */
 .modal-ov{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(0,0,0,.75)}
@@ -752,6 +741,7 @@ body.light .nav-item.active::before{background:#4a6a00}
   <div class="imp-banner" id="imp-banner">
     📥 <strong>Lista primljena!</strong> Uvezeno <span id="imp-count">0</span> novih namirnica.
   </div>
+  <div class="buyer-hint" id="buyer-hint">Odaberi ko si — drugi vidi ko je u radnji i ko je šta dodao.</div>
   <div class="buyer-bar">
     <button class="buyer-btn" id="btn-nedim" onclick="selectBuyer('Nedim')">
       <div class="bav">N</div>Nedim kupuje
@@ -761,21 +751,25 @@ body.light .nav-item.active::before{background:#4a6a00}
     </button>
   </div>
   <div class="live-bar">
-    <div class="lb-left">
-      <div class="lb-label">✓ Kupljeno</div>
-      <div class="lb-amt"><span>KM </span><span id="lb-total">0.00</span></div>
-    </div>
-    <div class="lb-right">
-      <div class="lb-rem-label">Preostalo</div>
-      <div class="lb-rem-amt" id="lb-rem">0.00 KM</div>
+    <div class="lb-main">
+      <div class="lb-label" id="lb-label">Još treba uzeti</div>
+      <div class="lb-count"><span id="lb-left">0</span><small> od <span id="lb-all">0</span></small></div>
       <div class="lb-bar"><div class="lb-fill" id="lb-fill" style="width:0%"></div></div>
     </div>
+    <div class="lb-right">
+      <div class="lb-rem-label">Kupljeno</div>
+      <div class="lb-money">KM <span id="lb-total">0.00</span></div>
+      <div class="lb-rem-label" style="margin-top:6px">Preostalo</div>
+      <div class="lb-rem-amt" id="lb-rem">0.00 KM</div>
+    </div>
   </div>
-  <div id="budget-section"></div>
   <div id="suggestions-section"></div>
-  <div id="recurring-section"></div>
+  <form class="quick-add" id="quick-add" onsubmit="return addSpisak(event)">
+    <textarea id="qa-input" rows="1" placeholder="Dodaj na spisak… (više stavki: odvoji zarezom ili novim redom)" enterkeyhint="done" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addSpisak(event)}"></textarea>
+    <button type="submit" class="qa-btn" aria-label="Dodaj"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </form>
   <div class="list-hdr">
-    <span class="list-title">Namirnice</span>
+    <div class="view-seg" role="tablist"><button id="view-cat" class="active" onclick="setListView('cat')">Kategorije</button><button id="view-store" onclick="setListView('store')">Prodavnice</button></div>
     <div class="hdr-btns">
       <button class="hdr-btn" onclick="sw('share')">📤 Pošalji</button>
       <span class="badge" id="item-count">0</span>
@@ -1034,7 +1028,7 @@ body.light .nav-item.active::before{background:#4a6a00}
   <button class="sheet-item" onclick="sw('profil')"><span class="si-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Profil<small>Potrošnja po osobi</small></span></button>
   <button class="sheet-item" onclick="sw('catalog')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/></svg></span><span>Katalog<small>Proizvodi i cijene</small></span></button>
   <button class="sheet-item" onclick="sw('share')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></span><span>Dijeli<small>Pošalji listu porodici</small></span></button>
-  <div class="sheet-ver">Kupovina v<span id="app-version">1.1</span></div>
+  <div class="sheet-ver">Kupovina v<span id="app-version">1.2</span></div>
 </div>
 
 
@@ -1044,7 +1038,7 @@ body.light .nav-item.active::before{background:#4a6a00}
 //  STORAGE KEYS
 // ════════════════════════════════════════════════
 const SK='kup_items_v3',MK='kup_mem_v3',CK='kup_cat_v3',HSK='kup_hist_v2',RSK='kup_receipts_v1',BK='kup_buyer_v1';
-const RCK='kup_recurring_v1',BGK='kup_budget_v1',THK='kup_theme_v1';
+const THK='kup_theme_v1';
 
 // ════════════════════════════════════════════════
 //  CATEGORY META
@@ -1090,8 +1084,6 @@ let receipts=[];try{receipts=JSON.parse(localStorage.getItem(RSK)||'[]');}catch(
 let activeBuyer=localStorage.getItem(BK)||'';
 let pendingImport=null,editKey=null,collapsedCats=new Set(),currentPeriod='week',finishBuyer='',recBuyer='',recCatSel='ostalo',recFilter='all',activeProfile='Nedim';
 let addPriority='normal',justSwiped=false;
-let recurringItems=[];try{recurringItems=JSON.parse(localStorage.getItem(RCK)||'[]');}catch(e){}
-let weeklyBudget=parseFloat(localStorage.getItem(BGK))||0;
 let currentTheme=localStorage.getItem(THK)||'dark';
 let notifPermission=false;
 
@@ -1124,7 +1116,7 @@ function setSyncStatus(status, label) {
 
 // ── LOCAL SAVES (always keep localStorage as offline fallback) ──
 function saveCatalog(){localStorage.setItem(CK,JSON.stringify(catalog))}
-function saveItems(){localStorage.setItem(SK,JSON.stringify(items));schedulePush();}
+function saveItems(){if(activeBuyer)items.forEach(i=>{if(!i.addedBy)i.addedBy=activeBuyer;});localStorage.setItem(SK,JSON.stringify(items));schedulePush();}
 function saveMem(){localStorage.setItem(MK,JSON.stringify(priceMemory))}
 function saveHistory(){localStorage.setItem(HSK,JSON.stringify(history));schedulePush();}
 function saveReceipts(){localStorage.setItem(RSK,JSON.stringify(receipts));schedulePush();}
@@ -1302,30 +1294,58 @@ function renderList(){
   const ci=items.filter(i=>i.checked);
   const tC=ci.reduce((s,i)=>s+(parseFloat(i.price)||0),0);
   const tA=items.reduce((s,i)=>s+(parseFloat(i.price)||0),0);
+  const left=items.length-ci.length;
+  document.getElementById('lb-left').textContent=left;
+  document.getElementById('lb-all').textContent=items.length;
+  document.getElementById('lb-label').textContent=!items.length?'Spisak je prazan':left===0?'Sve uzeto ✓':'Još treba uzeti';
   document.getElementById('lb-total').textContent=tC.toFixed(2);
   document.getElementById('lb-rem').textContent=(tA-tC).toFixed(2)+' KM';
-  const pct=tA>0?Math.round(tC/tA*100):(items.length>0?Math.round(ci.length/items.length*100):0);
+  const pct=items.length?Math.round(ci.length/items.length*100):0;
   document.getElementById('lb-fill').style.width=pct+'%';
-  renderBudget();renderSuggestions();renderRecurring();
-  if(!items.length){c.innerHTML='<div class="empty-state"><div class="icon">🛒</div><p>Lista je prazna.<br>Dodaj namirnice ili ih odaberi iz Kataloga!</p></div>';return;}
+  document.getElementById('view-cat').classList.toggle('active',listView==='cat');
+  document.getElementById('view-store').classList.toggle('active',listView==='store');
+  document.getElementById('buyer-hint').style.display=activeBuyer?'none':'block';
+  renderSuggestions();
+  if(!items.length){c.innerHTML='<div class="empty-state"><div class="icon">🛒</div><p>Spisak je prazan.<br>Upiši šta treba kupiti — druga osoba to vidi odmah.</p></div>';return;}
+  const entries=items.map((item,i)=>({item,i}));
+  const todo=entries.filter(e=>!e.item.checked).sort((a,b)=>(b.item.priority==='urgent')-(a.item.priority==='urgent'));
+  const done=entries.filter(e=>e.item.checked);
   const groups={};
-  items.forEach((item,i)=>{const cat=item.cat||'ostalo';if(!groups[cat])groups[cat]=[];groups[cat].push({item,i});});
-  let html='';
-  Object.entries(groups).forEach(([cat,entries])=>{
-    entries.sort((a,b)=>{const pa=(a.item.priority==='urgent')?0:1;const pb=(b.item.priority==='urgent')?0:1;return pa-pb;});
-    const m=CAT_META[cat]||CAT_META.ostalo,col=collapsedCats.has(cat);
-    html+=`<div class="cat-group"><div class="cat-header" onclick="toggleCat('${cat}')"><span class="cat-icon">${m.icon}</span><span class="cat-name" style="color:var(--muted)">${m.name}</span><span class="cat-badge">${entries.length}</span><span class="cat-toggle ${col?'collapsed':''}">▼</span></div><div class="cat-items ${col?'collapsed':''}">`;
-    entries.forEach(({item,i})=>{
-      const isU=item.priority==='urgent';
-      html+=`<div class="item-card ${item.checked?'checked':''} ${isU?'urgent':''}" data-idx="${i}" onclick="toggleItem(${i})"><div class="chk">${item.checked?'✓':''}</div><div class="item-info"><div class="item-name">${isU?'<span class="priority-tag">HITNO</span> ':''}${esc(item.name)}</div>${item.qty?`<div class="item-qty">${esc(item.qty)}</div>`:''}${item.store?`<div class="item-store">${esc(item.store)}</div>`:''}${item.note?`<div class="item-note-text">💬 ${esc(item.note)}</div>`:''}</div>${item.price?`<div class="item-price-tag">${parseFloat(item.price).toFixed(2)} KM</div>`:''}<button class="item-del" onclick="delItem(event,${i})">✕</button></div>`;
-    });
-    html+=`</div></div>`;
+  todo.forEach(e=>{
+    const k=listView==='store'?(e.item.store||'Bilo koja prodavnica'):(e.item.cat||'ostalo');
+    (groups[k]=groups[k]||[]).push(e);
   });
+  let html='';
+  Object.entries(groups).forEach(([k,list])=>{
+    if(listView==='store')html+=groupHtml('s:'+k,'🏬',k,list,false);
+    else{const m=CAT_META[k]||CAT_META.ostalo;html+=groupHtml(k,m.icon,m.name,list,false);}
+  });
+  if(!todo.length)html+='<div class="all-done">🎉 Sve je uzeto! Završi kupovinu ispod.</div>';
+  if(done.length)html+=groupHtml('done','✅','Uzeto',done,true);
   c.innerHTML=html;
   c.querySelectorAll('.item-card').forEach(el=>{const idx=parseInt(el.dataset.idx);if(!isNaN(idx))initSwipe(el,idx);});
 }
 function toggleCat(cat){collapsedCats.has(cat)?collapsedCats.delete(cat):collapsedCats.add(cat);renderList();}
-function toggleItem(i){if(justSwiped)return;items[i].checked=!items[i].checked;saveItems();renderList();}
+function toggleItem(i){
+  if(justSwiped)return;
+  const it=items[i];it.checked=!it.checked;
+  if(it.checked){it.checkedBy=activeBuyer||'';it.checkedAt=Date.now();}else{delete it.checkedBy;delete it.checkedAt;}
+  if(navigator.vibrate)navigator.vibrate(it.checked?12:6);
+  saveItems();renderList();
+}
+let listView=localStorage.getItem('kup_listview_v1')||'cat';
+function setListView(v){listView=v;localStorage.setItem('kup_listview_v1',v);renderList();}
+const BY_COL={Nedim:'var(--nedim)',Azra:'var(--azra)'};
+function byTag(label,who){return who?`<span class="item-by"><span class="by-dot" style="background:${BY_COL[who]||'var(--muted)'}"></span>${label} ${esc(who)}</span>`:'';}
+function itemCardHtml(item,i){
+  const isU=item.priority==='urgent';
+  const meta=item.checked?byTag('uzeo',item.checkedBy):byTag('dodao',item.addedBy);
+  return `<div class="item-card ${item.checked?'checked':''} ${isU?'urgent':''}" data-idx="${i}" onclick="toggleItem(${i})"><div class="chk">${item.checked?'✓':''}</div><div class="item-info"><div class="item-name">${isU?'<span class="priority-tag">HITNO</span> ':''}${esc(item.name)}</div>${item.qty?`<div class="item-qty">${esc(item.qty)}</div>`:''}${item.note?`<div class="item-note-text">💬 ${esc(item.note)}</div>`:''}${meta?`<div class="item-meta">${meta}</div>`:''}</div>${item.price?`<div class="item-price-tag">${parseFloat(item.price).toFixed(2)} KM</div>`:''}<button class="item-del" onclick="delItem(event,${i})" aria-label="Ukloni">✕</button></div>`;
+}
+function groupHtml(key,icon,name,entries,done){
+  const col=collapsedCats.has(key);
+  return `<div class="cat-group${done?' done-group':''}"><div class="cat-header" data-k="${esc(key)}" onclick="toggleCat(this.dataset.k)"><span class="cat-icon">${icon}</span><span class="cat-name" style="color:var(--muted)">${esc(name)}</span><span class="cat-badge">${entries.length}</span><span class="cat-toggle ${col?'collapsed':''}">▼</span></div><div class="cat-items ${col?'collapsed':''}">${entries.map(e=>itemCardHtml(e.item,e.i)).join('')}</div></div>`;
+}
 function delItem(e,i){e.stopPropagation();items.splice(i,1);saveItems();renderList();}
 
 // ════════════════════════════════════════════════
@@ -1667,6 +1687,29 @@ function addItem(){
   setPriority('normal');
   toast('✓ '+name+' dodano!');
 }
+function parseSpisak(text){
+  const seen=new Set();
+  return text.split(/[\n,;]+/).map(t=>t.trim().replace(/^[-•*\d.)\s]+(?=\D)/,'')).filter(t=>{
+    const k=t.toLowerCase();if(!t||seen.has(k))return false;seen.add(k);return true;
+  });
+}
+function addSpisak(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  const el=document.getElementById('qa-input');
+  const names=parseSpisak(el.value);
+  if(!names.length){toast('Upiši bar jednu stavku!');return false;}
+  let added=0,dup=0;
+  names.forEach((n,k)=>{
+    if(items.find(i=>i.name.toLowerCase()===n.toLowerCase()&&!i.checked)){dup++;return;}
+    const m=priceMemory[n.toLowerCase()];
+    items.push({name:m?m.name:n,qty:m?m.qty:'',price:m?m.price:0,cat:m?m.cat:'ostalo',store:'',checked:false,id:Date.now()+k,priority:'normal',note:''});
+    added++;
+  });
+  if(added){saveItems();renderList();}
+  el.value='';el.style.height='auto';
+  toast(added?`✓ Dodano ${added} ${added===1?'stavka':'stavki'}`+(dup?` (${dup} već na listi)`:''):'⚠️ Već na listi!');
+  return false;
+}
 function addFromCatalog(idx){
   const p=catalog[idx];
   if(items.find(i=>i.name.toLowerCase()===p.name.toLowerCase()&&!i.checked)){toast('⚠️ Već na listi!');return;}
@@ -1775,67 +1818,6 @@ function setPriority(p){
   addPriority=p;
   document.getElementById('prio-normal').className='prio-btn'+(p==='normal'?' active-normal':'');
   document.getElementById('prio-urgent').className='prio-btn'+(p==='urgent'?' active-urgent':'');
-}
-
-// ════════════════════════════════════════════════
-//  BUDGET
-// ════════════════════════════════════════════════
-function renderBudget(){
-  const el=document.getElementById('budget-section');if(!el)return;
-  if(!weeklyBudget){
-    el.innerHTML='<div class="budget-bar"><div class="budget-left"><div class="budget-label">Sedmični budžet</div><div class="budget-amt" style="color:var(--muted);font-size:.72rem">Nije postavljen</div></div><button class="budget-edit-btn" onclick="editBudget()">Postavi</button></div>';
-    return;
-  }
-  const now=new Date(),wDay=now.getDay()||7,wFrom=new Date(now);wFrom.setDate(now.getDate()-(wDay-1));wFrom.setHours(0,0,0,0);
-  const weekShops=history.filter(h=>new Date(h.date)>=wFrom).reduce((s,h)=>s+h.total,0);
-  const weekRecs=receipts.filter(r=>new Date(r.date)>=wFrom).reduce((s,r)=>s+r.amount,0);
-  const currentSpent=items.filter(i=>i.checked).reduce((s,i)=>s+(parseFloat(i.price)||0),0);
-  const spent=weekShops+weekRecs+currentSpent;
-  const remaining=weeklyBudget-spent;
-  const pct=Math.min((spent/weeklyBudget)*100,100);
-  const status=pct>=100?'over':pct>=75?'warn':'ok';
-  el.innerHTML=`<div class="budget-bar"><div class="budget-left"><div class="budget-label">Sedmični budžet</div><div class="budget-amt">${spent.toFixed(2)} / ${weeklyBudget.toFixed(2)} KM</div><div class="budget-remaining ${status}">${remaining>=0?'Preostalo: '+remaining.toFixed(2)+' KM':'Prekoračeno: '+Math.abs(remaining).toFixed(2)+' KM'}</div></div><div class="budget-bar-wrap"><div class="budget-prog"><div class="budget-prog-fill ${status}" style="width:${pct}%"></div></div></div><button class="budget-edit-btn" onclick="editBudget()">✏️</button></div>`;
-}
-function editBudget(){
-  const val=prompt('Sedmični budžet (KM):',weeklyBudget||'');
-  if(val===null)return;
-  weeklyBudget=parseFloat(val)||0;
-  localStorage.setItem(BGK,weeklyBudget);
-  renderBudget();
-  toast(weeklyBudget>0?'💰 Budžet: '+weeklyBudget.toFixed(2)+' KM':'Budžet uklonjen');
-}
-
-// ════════════════════════════════════════════════
-//  RECURRING ITEMS
-// ════════════════════════════════════════════════
-function saveRecurring(){localStorage.setItem(RCK,JSON.stringify(recurringItems));}
-function renderRecurring(){
-  const el=document.getElementById('recurring-section');if(!el)return;
-  if(!recurringItems.length){
-    el.innerHTML='<div class="recurring-section"><div class="recurring-hdr"><span class="recurring-title">🔄 Sedmične namirnice</span></div><div style="font-size:.68rem;color:var(--muted);margin-bottom:6px">Dodaj artikle koje kupuješ svake sedmice.</div><button class="add-recurring-btn" onclick="addRecurringPrompt()">+ Dodaj sedmičnu</button></div>';
-    return;
-  }
-  el.innerHTML='<div class="recurring-section"><div class="recurring-hdr"><span class="recurring-title">🔄 Sedmične ('+recurringItems.length+')</span><button class="recurring-add-all" onclick="addAllRecurring()">+ Dodaj sve na listu</button></div><div class="recurring-chips">'+recurringItems.map((r,i)=>'<span class="rec-chip">'+esc(r.name)+'<button class="rec-chip-del" onclick="removeRecurring('+i+')">✕</button></span>').join('')+'<button class="add-recurring-btn" onclick="addRecurringPrompt()">+</button></div></div>';
-}
-function addRecurringPrompt(){
-  const name=prompt('Naziv namirnice za sedmičnu listu:');
-  if(!name||!name.trim())return;
-  const n=name.trim();
-  if(recurringItems.find(r=>r.name.toLowerCase()===n.toLowerCase())){toast('Već postoji!');return;}
-  const mem=priceMemory[n.toLowerCase()];
-  recurringItems.push({name:mem?mem.name:n,qty:mem?mem.qty:'',price:mem?mem.price:0,cat:mem?mem.cat:'ostalo'});
-  saveRecurring();renderRecurring();toast('🔄 '+n+' dodano u sedmične');
-}
-function removeRecurring(i){recurringItems.splice(i,1);saveRecurring();renderRecurring();}
-function addAllRecurring(){
-  let added=0;
-  recurringItems.forEach(r=>{
-    if(items.find(i=>i.name.toLowerCase()===r.name.toLowerCase()&&!i.checked))return;
-    items.push({name:r.name,qty:r.qty||'',price:r.price||0,cat:r.cat||'ostalo',store:'',checked:false,id:Date.now()+Math.random(),priority:'normal',note:''});
-    added++;
-  });
-  if(added>0){saveItems();renderList();toast('🔄 Dodano '+added+' sedmičnih');}
-  else toast('Sve sedmične su već na listi!');
 }
 
 // ════════════════════════════════════════════════
