@@ -2,7 +2,7 @@
 <html lang="bs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Kupovina — Porodica Ćehić</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f0f0f">
@@ -16,7 +16,7 @@
   --bg:#0f0f0f;--surface:#181818;--surface2:#222;--surface3:#2a2a2a;
   --accent:#c8f535;--accent2:#ff6b35;--accent3:#35c8f5;
   --nedim:#c8f535;--azra:#ff6b9d;
-  --text:#f0f0f0;--muted:#666;--border:#2a2a2a;--checked:#1e2e06;
+  --text:#f0f0f0;--muted:#8c8c8c;--border:#2a2a2a;--checked:#1e2e06;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
@@ -512,7 +512,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 .theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
 
 /* ── LIGHT THEME ── */
-body.light{--bg:#f5f5f5;--surface:#fff;--surface2:#eee;--surface3:#e0e0e0;--text:#1a1a1a;--muted:#888;--border:#ddd;--checked:#e8f5e0}
+body.light{--bg:#f5f5f5;--surface:#fff;--surface2:#eee;--surface3:#e0e0e0;--text:#1a1a1a;--muted:#6b6b6b;--border:#ddd;--checked:#e8f5e0}
 body.light .sync-bar{background:#fff;border-bottom-color:#ddd}
 body.light .tabs{background:#f5f5f5}
 body.light .suggestions-bar{background:linear-gradient(135deg,#e8f4fd,#dbeef8);border-color:var(--accent3)}
@@ -534,6 +534,192 @@ body.light .suggestions-bar{background:linear-gradient(135deg,#e8f4fd,#dbeef8);b
 .budget-prog-fill.over{background:#f44336}
 .budget-edit-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:4px 8px;color:var(--muted);font-size:.6rem;cursor:pointer;transition:all .15s;flex-shrink:0}
 .budget-edit-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ══════════════════════════════════════
+   DESIGN REFRESH v2
+══════════════════════════════════════ */
+:root{--r-sm:10px;--r-md:14px;--r-lg:20px;--nav-h:64px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--ease:cubic-bezier(.2,.8,.2,1)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{padding-top:var(--safe-t);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent3);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* header */
+.header{padding:16px 20px 10px;align-items:center}
+.header h1{display:flex;align-items:center;gap:11px;font-size:1.6rem}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(200,245,53,.25)}
+.logo svg{width:22px;height:22px}
+.header h1 .fam{font-size:.72rem;margin-top:3px}
+.header h1 .ttl{display:block}
+.hav{width:40px;height:40px;font-size:1rem}
+.theme-toggle{width:40px;height:40px;font-size:1.05rem}
+.sync-bar{font-size:.75rem;padding:6px 20px;min-height:32px}
+.sync-btn{font-size:.72rem;padding:5px 12px;min-height:28px}
+
+/* page */
+.page{padding:12px 18px calc(var(--nav-h) + var(--safe-b) + 28px)}
+.page.active{display:block;animation:pgIn .28s var(--ease)}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* bottom navigation */
+.tabs{display:none}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:100;display:flex;padding:6px 8px calc(6px + var(--safe-b));background:rgba(24,24,24,.88);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--border)}
+body.light .bnav{background:rgba(255,255,255,.9)}
+.nav-item{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;border-radius:14px;color:var(--muted);font-size:.72rem;font-weight:500;cursor:pointer;position:relative;transition:color .2s}
+.nav-item svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}
+.nav-item.active{color:var(--accent);font-weight:700}
+.nav-item.active svg{transform:translateY(-1px) scale(1.08)}
+.nav-item.active::before{content:'';position:absolute;top:2px;width:28px;height:3px;border-radius:3px;background:var(--accent)}
+body.light .nav-item.active{color:#4a6a00}
+body.light .nav-item.active::before{background:#4a6a00}
+.nav-item:active{transform:scale(.94)}
+.nav-badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent2);color:#fff;font-size:.65rem;font-weight:700;display:none;align-items:center;justify-content:center}
+.nav-badge.on{display:flex}
+
+/* more sheet */
+.sheet-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-ov.visible{opacity:1;pointer-events:auto}
+.sheet{position:fixed;bottom:0;left:50%;width:100%;max-width:480px;z-index:160;background:var(--surface);border-radius:24px 24px 0 0;border:1px solid var(--border);border-bottom:none;padding:10px 16px calc(var(--nav-h) + var(--safe-b) + 14px);transform:translate(-50%,105%);transition:transform .32s var(--ease)}
+.sheet.visible{transform:translate(-50%,0)}
+.sheet-grip{width:40px;height:4px;border-radius:4px;background:var(--surface3);margin:0 auto 14px}
+.sheet-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:8px;color:var(--text);font-size:1rem;font-weight:500;cursor:pointer;text-align:left}
+.sheet-item:active{transform:scale(.98)}
+.sheet-item .si-ic{width:42px;height:42px;border-radius:12px;background:var(--surface3);display:flex;align-items:center;justify-content:center;color:var(--accent3);flex-shrink:0}
+.sheet-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet-item small{display:block;font-size:.78rem;color:var(--muted);font-weight:400;margin-top:1px}
+
+/* shopping list */
+.live-bar{padding:16px 18px;border-radius:var(--r-lg);margin-bottom:12px;box-shadow:0 8px 24px rgba(200,245,53,.07)}
+.lb-label{font-size:.72rem}
+.lb-amt{font-size:2rem}
+.lb-amt span{font-size:1rem}
+.lb-rem-label{font-size:.72rem}
+.lb-rem-amt{font-size:1rem}
+.lb-bar{width:84px;height:5px;margin-top:6px}
+.buyer-btn{padding:12px 8px;font-size:.88rem;min-height:48px;border-radius:var(--r-md)}
+.bav{width:26px;height:26px;font-size:.8rem}
+.list-title{font-size:.84rem}
+.badge{font-size:.78rem;padding:3px 10px}
+.hdr-btn{font-size:.8rem;padding:7px 13px;min-height:34px}
+.cat-name{font-size:.84rem}
+.cat-icon{font-size:1.15rem}
+.cat-badge{font-size:.72rem;padding:3px 9px}
+.cat-header{min-height:40px}
+.item-card{padding:13px 14px;gap:13px;border-radius:var(--r-md);min-height:60px}
+.chk{width:28px;height:28px;border-radius:9px;font-size:.9rem}
+.item-card.checked .chk{animation:pop .3s var(--ease)}
+@keyframes pop{50%{transform:scale(1.25)}}
+.item-name{font-size:1rem}
+.item-qty{font-size:.78rem;margin-top:2px}
+.item-store{font-size:.72rem}
+.item-price-tag{font-size:.95rem}
+.item-del{font-size:1rem;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.item-note-text{font-size:.76rem}
+.priority-tag{font-size:.62rem;padding:2px 6px}
+.finish-btn{padding:16px;font-size:1rem;border-radius:var(--r-md);box-shadow:0 8px 24px rgba(200,245,53,.2)}
+.empty-state{padding:48px 20px}
+.empty-state .icon{font-size:2.8rem}
+.empty-state p{font-size:.95rem}
+
+/* forms */
+.add-form,.rec-form,.share-card{border-radius:var(--r-lg);padding:18px}
+.add-form h2{font-size:1.05rem}
+.field label{font-size:.74rem;margin-bottom:5px}
+.field input,.field select,.field textarea{padding:13px 14px;font-size:1rem;border-radius:12px;min-height:48px}
+.field input:focus,.field select:focus,.field textarea:focus{box-shadow:0 0 0 3px rgba(200,245,53,.15)}
+.field{margin-bottom:12px}
+.btn-add,.btn-save-rec,.edit-save,.share-btn{padding:15px;font-size:1rem;border-radius:var(--r-md);min-height:50px}
+.voice-btn,.cam-btn{width:48px;height:48px}
+.prio-btn{padding:12px;font-size:.88rem;border-radius:12px;min-height:46px}
+.cat-chip{padding:8px 13px;font-size:.8rem;min-height:36px}
+.ac-item{padding:12px 14px;font-size:.95rem}
+.ac-price{font-size:.82rem}
+.ac-sub,.mem-note,.voice-status{font-size:.76rem}
+.rb-btn{padding:13px 8px;font-size:.88rem;min-height:48px}
+
+/* catalog */
+.cat-section-name{font-size:1rem}
+.cat-section-store{font-size:.74rem;padding:4px 10px}
+.cat-prod{padding:11px 13px;border-radius:12px;min-height:58px}
+.cat-prod-name{font-size:.95rem}
+.cat-prod-qty{font-size:.76rem}
+.cat-prod-price{font-size:.95rem}
+.cat-prod-edit{font-size:1rem;min-width:40px;min-height:40px}
+.cat-prod-add{width:38px;height:38px;border-radius:11px;font-size:1.15rem}
+
+/* receipts / rekap / profile */
+.racuni-top h2,.rekap-header h2{font-size:1.3rem}
+.racuni-top p,.rekap-header p{font-size:.84rem}
+.rec-filter-btn{padding:8px 15px;font-size:.82rem;min-height:38px}
+.receipt-card{padding:15px;border-radius:var(--r-md)}
+.rc-title{font-size:1rem}
+.rc-meta{font-size:.76rem}
+.rc-cat-tag{font-size:.72rem;padding:3px 9px}
+.rc-amt{font-size:1.1rem}
+.rc-del,.si-del{min-width:40px;min-height:40px;font-size:.95rem}
+.rc-note{font-size:.8rem}
+.rp-tab{padding:11px;font-size:.88rem;border-radius:var(--r-sm);min-height:44px}
+.rekap-total-card,.price-hero,.profile-hero{border-radius:var(--r-lg);padding:22px 20px}
+.rtc-label,.prof-name,.ph-label{font-size:.74rem}
+.rtc-amt,.prof-total{font-size:2.8rem}
+.rtc-sub,.prof-sub,.ph-sub{font-size:.82rem}
+.rtc-mini-label{font-size:.68rem}
+.rtc-mini-val{font-size:1rem}
+.bsc-name{font-size:.76rem}
+.bsc-amt{font-size:1.2rem}
+.bsc-count{font-size:.76rem}
+.rs-header span{font-size:.8rem}
+.si-date{font-size:.88rem}
+.si-items{font-size:.74rem}
+.si-type{font-size:.66rem}
+.si-amt{font-size:1rem}
+.si-buyer{width:34px;height:34px;font-size:.8rem}
+.session-item{padding:13px 14px}
+.pt-btn{padding:13px;font-size:.92rem;min-height:50px}
+.stat-label{font-size:.7rem}
+.stat-val{font-size:1.1rem}
+.profile-section-title{font-size:.8rem}
+.cb-name{font-size:.92rem}
+.cb-amt,.tl-amt{font-size:.92rem}
+.tl-name{font-size:.92rem}
+.tl-meta{font-size:.74rem}
+.cb-row,.tl-item{padding:12px 14px}
+
+/* recurring / suggestions / budget */
+.recurring-title{font-size:.82rem}
+.rec-chip{padding:7px 12px;font-size:.82rem}
+.add-recurring-btn{padding:7px 12px;font-size:.82rem}
+.recurring-add-all{padding:8px 14px;font-size:.78rem}
+.sug-title{font-size:.72rem}
+.sug-chip{padding:8px 13px}
+.sug-name{font-size:.86rem}
+.sug-days{font-size:.7rem}
+.budget-label{font-size:.7rem}
+.budget-amt{font-size:.95rem}
+.budget-remaining{font-size:.76rem}
+.budget-edit-btn{font-size:.74rem;padding:7px 11px;min-height:34px}
+.presence-indicator{font-size:.74rem}
+
+/* modals */
+.modal-ov{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(0,0,0,.75)}
+.modal,.edit-modal,.finish-modal,.scan-modal{border-radius:24px;animation:mIn .28s var(--ease)}
+@keyframes mIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.modal h2,.edit-modal h2,.scan-modal h2{font-size:1.1rem}
+.modal p,.edit-modal .sub,.finish-modal .sub,.scan-modal .sub{font-size:.88rem}
+.modal-btn,.scan-btn,.finish-confirm-btn{padding:14px;font-size:.95rem;border-radius:var(--r-md);min-height:50px}
+.modal-pi{font-size:.88rem}
+.ftr-label{font-size:.82rem}
+.ftr-amt{font-size:1.2rem}
+.bsb-name{font-size:.9rem}
+
+/* toast above nav */
+.toast{bottom:calc(var(--nav-h) + var(--safe-b) + 16px);opacity:0;pointer-events:none;transform:translateX(-50%) translateY(40px);transition:transform .3s var(--ease),opacity .25s;font-size:.88rem;padding:12px 22px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pwa-install-banner{padding-bottom:calc(14px + var(--safe-b))}
+.pwa-install-banner .pwa-title{font-size:.95rem}
+.pwa-install-banner .pwa-desc{font-size:.8rem}
+.pwa-install-btn{padding:11px 18px;font-size:.88rem}
 </style>
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -548,8 +734,8 @@ body.light .suggestions-bar{background:linear-gradient(135deg,#e8f4fd,#dbeef8);b
 </div>
 <div class="presence-bar" id="presence-bar"></div>
 <div class="header">
-  <h1>🛒 Kupov<span class="ac">i</span>na
-    <span class="fam">Porodica Ćehić</span>
+  <h1><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/></svg></span><span class="ttl">Kupov<span class="ac">i</span>na
+    <span class="fam">Porodica Ćehić</span></span>
   </h1>
   <div class="header-avatars" style="gap:6px;align-items:center">
     <button class="theme-toggle" onclick="toggleTheme()" title="Svijetli/tamni mod" id="theme-btn">☀️</button>
@@ -558,15 +744,6 @@ body.light .suggestions-bar{background:linear-gradient(135deg,#e8f4fd,#dbeef8);b
   </div>
 </div>
 
-<div class="tabs">
-  <button class="tab active" onclick="sw('list')"><span class="tab-icon">📋</span>Lista</button>
-  <button class="tab" onclick="sw('add')"><span class="tab-icon">➕</span>Dodaj</button>
-  <button class="tab" onclick="sw('racuni')"><span class="tab-icon">🧾</span>Računi</button>
-  <button class="tab" onclick="sw('rekap')"><span class="tab-icon">📊</span>Rekap</button>
-  <button class="tab" onclick="sw('profil')"><span class="tab-icon">👤</span>Profil</button>
-  <button class="tab" onclick="sw('catalog')"><span class="tab-icon">🏪</span>Katalog</button>
-  <button class="tab" onclick="sw('share')"><span class="tab-icon">📤</span>Dijeli</button>
-</div>
 
 <!-- ═══ LIST ═══ -->
 <div class="page active" id="page-list">
@@ -842,6 +1019,21 @@ body.light .suggestions-bar{background:linear-gradient(135deg,#e8f4fd,#dbeef8);b
 </div>
 
 <div class="toast" id="toast"></div>
+<nav class="bnav" id="bnav" aria-label="Glavna navigacija">
+  <button class="nav-item active" data-tab="list" onclick="sw('list')"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>Lista</button>
+  <button class="nav-item" data-tab="add" onclick="sw('add')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Dodaj</button>
+  <button class="nav-item" data-tab="racuni" onclick="sw('racuni')"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Računi</button>
+  <button class="nav-item" data-tab="rekap" onclick="sw('rekap')"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Rekap</button>
+  <button class="nav-item" data-tab="more" onclick="toggleMore()" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Više</button>
+</nav>
+<div class="sheet-ov" id="more-ov" onclick="closeMore()"></div>
+<div class="sheet" id="more-sheet" role="dialog" aria-label="Više opcija">
+  <div class="sheet-grip"></div>
+  <button class="sheet-item" onclick="sw('profil')"><span class="si-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Profil<small>Potrošnja po osobi</small></span></button>
+  <button class="sheet-item" onclick="sw('catalog')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/></svg></span><span>Katalog<small>Proizvodi i cijene</small></span></button>
+  <button class="sheet-item" onclick="sw('share')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></span><span>Dijeli<small>Pošalji listu porodici</small></span></button>
+</div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
@@ -1063,12 +1255,22 @@ function fmtTime(iso){const d=new Date(iso);return d.toLocaleTimeString('bs',{ho
 // ════════════════════════════════════════════════
 //  TABS
 // ════════════════════════════════════════════════
+function closeMore(){
+  document.getElementById('more-ov').classList.remove('visible');
+  document.getElementById('more-sheet').classList.remove('visible');
+}
+function toggleMore(){
+  const open=!document.getElementById('more-sheet').classList.contains('visible');
+  document.getElementById('more-ov').classList.toggle('visible',open);
+  document.getElementById('more-sheet').classList.toggle('visible',open);
+}
 function sw(tab){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  closeMore();
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  const tabs=['list','add','racuni','rekap','profil','catalog','share'];
-  document.querySelectorAll('.tab')[tabs.indexOf(tab)].classList.add('active');
+  const group=['profil','catalog','share'].includes(tab)?'more':tab;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.tab===group));
   document.getElementById('page-'+tab).classList.add('active');
+  window.scrollTo({top:0});
   if(tab==='list')renderList();
   else if(tab==='racuni')renderReceiptPage();
   else if(tab==='rekap')renderRekap();
