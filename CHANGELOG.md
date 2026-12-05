@@ -2,6 +2,12 @@
 
 Verzije: MAJOR.MINOR. Pri svakom izdanju ažuriraj `<meta name="app-version">`, `#app-version` u index.html i `CACHE_NAME` u sw.js.
 
+## 1.4 — 2026-12-05
+- Prijedlozi dok kucaš u brzom unosu (iz zapamćenih proizvoda, jedan dodir dodaje)
+- Dugi pritisak na stavku otvara uređivanje (naziv, količina, cijena, napomena, hitno)
+- "Poništi" nakon brisanja stavke
+- Sync traka se skriva kad je sve u redu
+
 ## 1.3 — 2026-12-05
 - Izbačeno "Nedim/Azra kupuje": aktivan profil (N/A u zaglavlju) je ujedno i kupac
 - Pri prvom pokretanju bira se profil

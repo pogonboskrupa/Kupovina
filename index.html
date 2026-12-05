@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Kupovina — Porodica Ćehić</title>
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="1.3">
+<meta name="app-version" content="1.4">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -682,6 +682,16 @@ body.light .nav-item.active::before{background:#4a6a00}
 .by-dot{width:8px;height:8px;border-radius:50%}
 .done-group{opacity:.75;margin-top:6px}
 .all-done{text-align:center;padding:22px;color:var(--accent);font-weight:600;background:var(--surface);border:1px dashed var(--accent);border-radius:var(--r-md);margin-bottom:12px}
+.sync-bar.quiet{display:none}
+.toast.undo{pointer-events:auto;display:flex;align-items:center;gap:14px}
+.toast-undo{background:rgba(0,0,0,.15);border:none;border-radius:16px;padding:6px 12px;font:inherit;font-weight:800;color:#000;cursor:pointer;min-height:32px}
+.qa-sug{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.qa-sug:empty{display:none}
+.qa-chip{padding:8px 13px;border-radius:18px;border:1px solid var(--accent3);background:rgba(53,200,245,.08);color:var(--text);font-size:.88rem;cursor:pointer;min-height:36px}
+.qa-chip small{color:var(--accent3);font-weight:700;margin-left:4px}
+.list-hint{text-align:center;font-size:.76rem;color:var(--muted);padding:14px 0 4px}
+.ie-urgent{display:flex;align-items:center;gap:10px;font-size:.95rem;min-height:44px}
+.ie-urgent input{width:22px;height:22px;accent-color:var(--accent2)}
 /* app-like */
 html,body{overscroll-behavior:none;-webkit-touch-callout:none}
 body{-webkit-user-select:none;user-select:none}
@@ -763,9 +773,10 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   </div>
   <div id="suggestions-section"></div>
   <form class="quick-add" id="quick-add" onsubmit="return addSpisak(event)" autocomplete="off">
-    <input type="text" id="qa-input" placeholder="Šta treba kupiti? (više: zarezom)" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" onpaste="onSpisakPaste(event)"/>
+    <input type="text" id="qa-input" placeholder="Šta treba kupiti? (više: zarezom)" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" onpaste="onSpisakPaste(event)" oninput="renderQaSug()"/>
     <button type="submit" class="qa-btn" aria-label="Dodaj" onmousedown="event.preventDefault()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </form>
+  <div class="qa-sug" id="qa-sug"></div>
   <div class="list-hdr">
     <div class="view-seg" role="tablist"><button id="view-cat" class="active" onclick="setListView('cat')">Kategorije</button><button id="view-store" onclick="setListView('store')">Prodavnice</button></div>
     <div class="hdr-btns">
@@ -988,6 +999,24 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   </div>
 </div>
 
+<!-- Edit item -->
+<div class="modal-ov" id="item-modal">
+  <div class="edit-modal">
+    <h2>✏️ Uredi <span id="ie-title">stavku</span></h2>
+    <div class="field"><label>Naziv</label><input type="text" id="ie-name"/></div>
+    <div class="row2">
+      <div class="field"><label>Količina</label><input type="text" id="ie-qty" placeholder="npr. 1 L"/></div>
+      <div class="field"><label>Cijena (KM)</label><input type="number" id="ie-price" min="0" step="0.01" inputmode="decimal"/></div>
+    </div>
+    <div class="field"><label>Napomena</label><input type="text" id="ie-note" placeholder="npr. plavi paket"/></div>
+    <label class="ie-urgent"><input type="checkbox" id="ie-urgent"/> 🔴 Hitno</label>
+    <div class="modal-btns" style="margin-top:12px">
+      <button class="modal-btn cancel" onclick="closeItemEdit()">Otkaži</button>
+      <button class="edit-save" style="margin-top:0" onclick="saveItemEdit()">Sačuvaj</button>
+    </div>
+  </div>
+</div>
+
 <!-- Who are you -->
 <div class="modal-ov" id="who-modal">
   <div class="finish-modal">
@@ -1038,7 +1067,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   <button class="sheet-item" onclick="sw('profil')"><span class="si-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Profil<small>Potrošnja po osobi</small></span></button>
   <button class="sheet-item" onclick="sw('catalog')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/></svg></span><span>Katalog<small>Proizvodi i cijene</small></span></button>
   <button class="sheet-item" onclick="sw('share')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></span><span>Dijeli<small>Pošalji listu porodici</small></span></button>
-  <div class="sheet-ver">Kupovina v<span id="app-version">1.3</span></div>
+  <div class="sheet-ver">Kupovina v<span id="app-version">1.4</span></div>
 </div>
 
 
@@ -1121,6 +1150,7 @@ function setSyncStatus(status, label) {
   const dot = document.getElementById('sync-dot');
   const lbl = document.getElementById('sync-label');
   dot.className = 'sync-dot ' + status;
+  document.getElementById('sync-bar').classList.toggle('quiet', status==='online' || status==='syncing');
   lbl.textContent = label;
 }
 
@@ -1337,6 +1367,7 @@ function renderList(){
   });
   if(!todo.length)html+='<div class="all-done">🎉 Sve je uzeto! Završi kupovinu ispod.</div>';
   if(done.length)html+=groupHtml('done','✅','Uzeto',done,true);
+  html+='<div class="list-hint">Dugo pritisni stavku za uređivanje · prevuci ulijevo za brisanje</div>';
   c.innerHTML=html;
   c.querySelectorAll('.item-card').forEach(el=>{const idx=parseInt(el.dataset.idx);if(!isNaN(idx))initSwipe(el,idx);});
 }
@@ -1361,7 +1392,29 @@ function groupHtml(key,icon,name,entries,done){
   const col=collapsedCats.has(key);
   return `<div class="cat-group${done?' done-group':''}"><div class="cat-header" data-k="${esc(key)}" onclick="toggleCat(this.dataset.k)"><span class="cat-icon">${icon}</span><span class="cat-name" style="color:var(--muted)">${esc(name)}</span><span class="cat-badge">${entries.length}</span><span class="cat-toggle ${col?'collapsed':''}">▼</span></div><div class="cat-items ${col?'collapsed':''}">${entries.map(e=>itemCardHtml(e.item,e.i)).join('')}</div></div>`;
 }
-function delItem(e,i){e.stopPropagation();items.splice(i,1);saveItems();renderList();}
+let editIdx=null;
+function openItemEdit(i){
+  const it=items[i];if(!it)return;editIdx=i;
+  document.getElementById('ie-name').value=it.name;
+  document.getElementById('ie-qty').value=it.qty||'';
+  document.getElementById('ie-price').value=it.price||'';
+  document.getElementById('ie-note').value=it.note||'';
+  document.getElementById('ie-urgent').checked=it.priority==='urgent';
+  document.getElementById('item-modal').classList.add('visible');
+}
+function closeItemEdit(){document.getElementById('item-modal').classList.remove('visible');editIdx=null;}
+function saveItemEdit(){
+  const it=items[editIdx];if(!it)return closeItemEdit();
+  const name=document.getElementById('ie-name').value.trim();
+  if(!name){toast('Upiši naziv!');return;}
+  it.name=name;it.qty=document.getElementById('ie-qty').value.trim();
+  it.price=parseFloat(document.getElementById('ie-price').value)||0;
+  it.note=document.getElementById('ie-note').value.trim();
+  it.priority=document.getElementById('ie-urgent').checked?'urgent':'normal';
+  if(it.price>0)remem(it.name,it.price,it.qty,it.cat);
+  saveItems();closeItemEdit();renderList();toast('💾 Sačuvano');
+}
+function delItem(e,i){e.stopPropagation();removeItemAt(i);}
 
 // ════════════════════════════════════════════════
 //  FINISH SHOPPING
@@ -1709,6 +1762,21 @@ function parseSpisak(text){
     const k=t.toLowerCase();if(!t||seen.has(k))return false;seen.add(k);return true;
   });
 }
+function renderQaSug(){
+  const el=document.getElementById('qa-sug');
+  const q=document.getElementById('qa-input').value.split(/[,;]/).pop().trim().toLowerCase();
+  if(q.length<2){el.innerHTML='';return;}
+  const have=new Set(items.filter(i=>!i.checked).map(i=>i.name.toLowerCase()));
+  const m=Object.values(priceMemory).filter(x=>x.name.toLowerCase().includes(q)&&!have.has(x.name.toLowerCase()))
+    .sort((a,b)=>(b.name.toLowerCase().startsWith(q))-(a.name.toLowerCase().startsWith(q))).slice(0,6);
+  el.innerHTML=m.map(x=>`<button type="button" class="qa-chip" data-n="${esc(x.name)}" onmousedown="event.preventDefault()" onclick="addMemItem(this.dataset.n)">${esc(x.name)}${x.price?` <small>${(+x.price).toFixed(2)}</small>`:''}</button>`).join('');
+}
+function addMemItem(name){
+  const m=priceMemory[name.toLowerCase()];if(!m)return;
+  items.push({name:m.name,qty:m.qty||'',price:m.price||0,cat:m.cat||'ostalo',store:'',checked:false,id:Date.now(),priority:'normal',note:''});
+  saveItems();renderList();
+  const el=document.getElementById('qa-input');el.value='';el.focus();renderQaSug();toast('✓ '+m.name);
+}
 function onSpisakPaste(e){
   const t=(e.clipboardData||window.clipboardData).getData('text');
   if(!/[\n\r]/.test(t))return;
@@ -1728,7 +1796,7 @@ function addSpisak(e){
     added++;
   });
   if(added){saveItems();renderList();}
-  el.value='';el.focus();
+  el.value='';el.focus();renderQaSug();
   toast(added?`✓ Dodano ${added} ${added===1?'stavka':'stavki'}`+(dup?` (${dup} već na listi)`:''):'⚠️ Već na listi!');
   return false;
 }
@@ -1816,7 +1884,21 @@ function dismissImp(){document.getElementById('imp-modal').classList.remove('vis
 // ════════════════════════════════════════════════
 //  TOAST
 // ════════════════════════════════════════════════
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+let _toastT;
+function toast(msg,undoFn){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.remove('undo');
+  if(undoFn){
+    const b=document.createElement('button');b.textContent='Poništi';b.className='toast-undo';
+    b.onclick=()=>{undoFn();t.classList.remove('show');};
+    t.appendChild(b);t.classList.add('undo');
+  }
+  t.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t.classList.remove('show'),undoFn?5000:2500);
+}
+function removeItemAt(i){
+  const [it]=items.splice(i,1);saveItems();renderList();
+  toast('Uklonjeno: '+it.name,()=>{items.splice(Math.min(i,items.length),0,it);saveItems();renderList();});
+}
 
 // ════════════════════════════════════════════════
 //  THEME (Dark/Light)
@@ -2176,18 +2258,23 @@ function saveScanItems(){
 //  SWIPE GESTURES
 // ════════════════════════════════════════════════
 function initSwipe(el,idx){
-  let sx=0,sy=0,sw=false;
-  el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;sw=false;},{passive:true});
+  let sx=0,sy=0,sw=false,lp=null;
+  const cancelLp=()=>{clearTimeout(lp);lp=null;};
+  el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;sw=false;cancelLp();
+    lp=setTimeout(()=>{lp=null;justSwiped=true;setTimeout(()=>justSwiped=false,400);if(navigator.vibrate)navigator.vibrate(20);openItemEdit(idx);},500);},{passive:true});
+  el.addEventListener('touchcancel',cancelLp,{passive:true});
   el.addEventListener('touchmove',e=>{
     const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
+    if(Math.abs(dx)>10||Math.abs(dy)>10)cancelLp();
     if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>15){sw=true;el.style.transform='translateX('+dx+'px)';el.classList.add('swiping');e.preventDefault();}
   },{passive:false});
   el.addEventListener('touchend',e=>{
+    cancelLp();
     if(!sw)return;
     const dx=e.changedTouches[0].clientX-sx;
     el.classList.remove('swiping');el.classList.add('snap-back');
     if(dx>80){justSwiped=true;setTimeout(()=>justSwiped=false,300);toggleItem(idx);}
-    else if(dx<-80){justSwiped=true;setTimeout(()=>justSwiped=false,300);items.splice(idx,1);saveItems();renderList();}
+    else if(dx<-80){justSwiped=true;setTimeout(()=>justSwiped=false,300);removeItemAt(idx);}
     else{el.style.transform='';}
     setTimeout(()=>{if(el)el.classList.remove('snap-back');},250);
     sw=false;
