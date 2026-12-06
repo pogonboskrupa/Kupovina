@@ -2,6 +2,9 @@
 
 Verzije: MAJOR.MINOR. Pri svakom izdanju ažuriraj `<meta name="app-version">`, `#app-version` u index.html i `CACHE_NAME` u sw.js.
 
+## 1.7 — 2026-12-06
+- Uklonjeni prijedlozi "Možda trebate"
+
 ## 1.6 — 2026-12-06
 - Popravljen scroll prstom (overflow-x na body + overscroll-behavior su blokirali dodirni scroll)
 
