@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Kupovina — Porodica Ćehić</title>
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="1.6">
+<meta name="app-version" content="1.7">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -472,15 +472,6 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 .scan-btn.ok{background:var(--accent2);color:#000}
 .scan-btn.cancel{background:var(--surface2);color:var(--muted)}
 
-/* ── SMART SUGGESTIONS ── */
-.suggestions-bar{background:linear-gradient(135deg,#0f1a2a,#0a1020);border:1px solid var(--accent3);border-radius:12px;padding:10px 13px;margin-bottom:11px;overflow:hidden}
-.sug-title{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent3);margin-bottom:7px;font-weight:700}
-.sug-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.sug-scroll::-webkit-scrollbar{display:none}
-.sug-chip{flex-shrink:0;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
-.sug-chip:hover{border-color:var(--accent3);background:rgba(53,200,245,.08)}
-.sug-name{font-size:.72rem;color:var(--text);white-space:nowrap}
-.sug-days{font-size:.56rem;color:var(--muted);white-space:nowrap}
 
 /* ── PRESENCE ── */
 .presence-bar{display:flex;align-items:center;gap:6px;padding:2px 18px;min-height:0}
@@ -503,7 +494,6 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 body.light{--bg:#f5f5f5;--surface:#fff;--surface2:#eee;--surface3:#e0e0e0;--text:#1a1a1a;--muted:#6b6b6b;--border:#ddd;--checked:#e8f5e0}
 body.light .sync-bar{background:#fff;border-bottom-color:#ddd}
 body.light .tabs{background:#f5f5f5}
-body.light .suggestions-bar{background:linear-gradient(135deg,#e8f4fd,#dbeef8);border-color:var(--accent3)}
 
 
 /* ══════════════════════════════════════
@@ -658,11 +648,6 @@ body.light .nav-item.active::before{background:#4a6a00}
 .tl-meta{font-size:.74rem}
 .cb-row,.tl-item{padding:12px 14px}
 
-/* suggestions */
-.sug-title{font-size:.72rem}
-.sug-chip{padding:8px 13px}
-.sug-name{font-size:.86rem}
-.sug-days{font-size:.7rem}
 .presence-indicator{font-size:.74rem}
 
 /* shopping hero + meta */
@@ -838,7 +823,6 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
       <div class="lb-rem-amt" id="lb-rem">0.00 KM</div>
     </div>
   </div>
-  <div id="suggestions-section"></div>
   <form class="quick-add" id="quick-add" onsubmit="return addSpisak(event)" autocomplete="off">
     <input type="text" id="qa-input" placeholder="Šta treba kupiti? (više: zarezom)" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" onpaste="onSpisakPaste(event)" oninput="renderQaSug()"/>
     <button type="submit" class="qa-btn" aria-label="Dodaj" onmousedown="event.preventDefault()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1148,7 +1132,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   <button class="sheet-item" onclick="sw('profil')"><span class="si-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Profil<small>Potrošnja po osobi</small></span></button>
   <button class="sheet-item" onclick="sw('catalog')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/></svg></span><span>Katalog<small>Proizvodi i cijene</small></span></button>
   <button class="sheet-item" onclick="sw('share')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></span><span>Dijeli<small>Pošalji listu porodici</small></span></button>
-  <div class="sheet-ver">Kupovina v<span id="app-version">1.6</span></div>
+  <div class="sheet-ver">Kupovina v<span id="app-version">1.7</span></div>
 </div>
 
 
@@ -1425,7 +1409,6 @@ function renderList(){
   document.getElementById('lb-fill').style.width=pct+'%';
   document.getElementById('view-cat').classList.toggle('active',listView==='cat');
   document.getElementById('view-store').classList.toggle('active',listView==='store');
-  renderSuggestions();
   if(!items.length){c.innerHTML='<div class="empty-state"><div class="icon">🛒</div><p>Spisak je prazan.<br>Upiši šta treba kupiti — druga osoba to vidi odmah.</p></div>';return;}
   const entries=items.map((item,i)=>({item,i}));
   const todo=entries.filter(e=>!e.item.checked).sort((a,b)=>(b.item.priority==='urgent')-(a.item.priority==='urgent'));
@@ -1997,46 +1980,6 @@ function setPriority(p){
   addPriority=p;
   document.getElementById('prio-normal').className='prio-btn'+(p==='normal'?' active-normal':'');
   document.getElementById('prio-urgent').className='prio-btn'+(p==='urgent'?' active-urgent':'');
-}
-
-// ════════════════════════════════════════════════
-//  SMART SUGGESTIONS
-// ════════════════════════════════════════════════
-function getSuggestions(){
-  const itemFreq={};const now=new Date();
-  history.forEach(h=>{
-    (h.items||[]).forEach(it=>{
-      const key=it.name.toLowerCase();
-      if(!itemFreq[key])itemFreq[key]={name:it.name,dates:[],count:0,cat:it.cat,lastPrice:it.price};
-      itemFreq[key].dates.push(new Date(h.date));
-      itemFreq[key].count++;
-      if(it.price)itemFreq[key].lastPrice=it.price;
-    });
-  });
-  const currentNames=new Set(items.map(i=>i.name.toLowerCase()));
-  return Object.values(itemFreq)
-    .filter(f=>f.count>=2&&!currentNames.has(f.name.toLowerCase()))
-    .map(f=>{
-      const lastDate=f.dates.sort((a,b)=>b-a)[0];
-      const daysSince=Math.floor((now-lastDate)/(1000*60*60*24));
-      const avgInterval=f.dates.length>1?f.dates.sort((a,b)=>a-b).reduce((sum,d,i,arr)=>i===0?0:sum+(d-arr[i-1])/(1000*60*60*24),0)/(f.dates.length-1):30;
-      return{...f,daysSince,avgInterval,score:daysSince/Math.max(avgInterval,1)};
-    })
-    .filter(f=>f.daysSince>=3)
-    .sort((a,b)=>b.score-a.score)
-    .slice(0,8);
-}
-function renderSuggestions(){
-  const el=document.getElementById('suggestions-section');if(!el)return;
-  const suggestions=getSuggestions();
-  if(!suggestions.length){el.innerHTML='';return;}
-  el.innerHTML='<div class="suggestions-bar"><div class="sug-title">💡 Možda trebate</div><div class="sug-scroll">'+suggestions.map(s=>'<div class="sug-chip" onclick="addSuggestion(\''+esc(s.name).replace(/'/g,"\\'")+'\')">'+'<span class="sug-name">'+esc(s.name)+'</span><span class="sug-days">'+s.daysSince+'d</span></div>').join('')+'</div></div>';
-}
-function addSuggestion(name){
-  const mem=priceMemory[name.toLowerCase()];
-  if(items.find(i=>i.name.toLowerCase()===name.toLowerCase()&&!i.checked)){toast('Već na listi!');return;}
-  items.push({name:mem?mem.name:name,qty:mem?mem.qty:'',price:mem?mem.price:0,cat:mem?mem.cat:'ostalo',store:'',checked:false,id:Date.now(),priority:'normal',note:''});
-  saveItems();renderList();toast('✓ '+name);
 }
 
 // ════════════════════════════════════════════════
