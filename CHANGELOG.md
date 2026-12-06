@@ -2,6 +2,9 @@
 
 Verzije: MAJOR.MINOR. Pri svakom izdanju ažuriraj `<meta name="app-version">`, `#app-version` u index.html i `CACHE_NAME` u sw.js.
 
+## 1.6 — 2026-12-06
+- Popravljen scroll prstom (overflow-x na body + overscroll-behavior su blokirali dodirni scroll)
+
 ## 1.5 — 2026-12-05
 - Responsive: zaglavlje se više ne prelijeva na ekranima ≤ 390px, ograničenje širine 480px vraćeno na većim ekranima, polja na Računima ne pucaju na 320px, `100dvh`, modali na niskim ekranima
 - Sync: praznjenje liste/historije/računa sada se prenosi na drugi uređaj; vlastiti echo više ne prepisuje lokalne izmjene (klijentski ID umjesto vremenskog prozora)
