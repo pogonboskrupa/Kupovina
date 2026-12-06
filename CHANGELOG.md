@@ -2,6 +2,9 @@
 
 Verzije: MAJOR.MINOR. Pri svakom izdanju ažuriraj `<meta name="app-version">`, `#app-version` u index.html i `CACHE_NAME` u sw.js.
 
+## 1.9 — 2026-12-06
+- Cijene po prodavnici (Bingo, Belamionix, DM, Konzum, Mercator, Pijaca): uče se iz skeniranih računa, kraja kupovine i ručnog unosa; pri dodavanju se prikazuje procjena (≈ cijena · prodavnica), uređivanje stavke pokazuje poznate cijene, Katalog javlja gdje je jeftinije; cijene se sinkronizuju između profila
+
 ## 1.8 — 2026-12-06
 - Poruke između profila (ikona u zaglavlju i Više → Poruke): brze poruke, nepročitano, obavijest kad stigne nova
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Kupovina — Porodica Ćehić</title>
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="1.8">
+<meta name="app-version" content="1.9">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -742,6 +742,15 @@ body{max-width:480px;overflow-x:clip;min-height:100vh;min-height:100dvh}
   .header-avatars .hav.n{margin-right:-6px}
 }
 @media (max-width:360px){.logo{display:none}.hav,.theme-toggle{width:32px;height:32px}.header h1 .fam{display:none}}
+.est-mark{opacity:.7;margin-right:2px}
+.item-price-tag{text-align:right;line-height:1.1}
+.est-store{display:block;font-size:.62rem;font-weight:500;color:var(--muted);margin-top:2px}
+.cat-better{font-size:.74rem;color:var(--accent3);margin-top:2px}
+.ie-prices{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}
+.ie-prices-t{width:100%;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.price-chip{padding:7px 11px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:.82rem;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;min-height:44px}
+.price-chip.best{border-color:var(--accent);background:rgba(200,245,53,.08)}
+.price-chip small{font-size:.66rem;color:var(--muted)}
 /* app-like */
 html{overscroll-behavior-y:none}
 body{-webkit-touch-callout:none}
@@ -1072,6 +1081,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
       <div class="field"><label>Količina</label><input type="text" id="ie-qty" placeholder="npr. 1 L"/></div>
       <div class="field"><label>Cijena (KM)</label><input type="number" id="ie-price" min="0" step="0.01" inputmode="decimal"/></div>
     </div>
+    <div class="field"><label>Prodavnica</label><select id="ie-store"></select></div>
+    <div class="ie-prices" id="ie-prices"></div>
     <div class="field"><label>Napomena</label><input type="text" id="ie-note" placeholder="npr. plavi paket"/></div>
     <label class="ie-urgent"><input type="checkbox" id="ie-urgent"/> 🔴 Hitno</label>
     <div class="modal-btns" style="margin-top:12px">
@@ -1106,6 +1117,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
         <div class="bsb-avatar">A</div><div class="bsb-name">Azra</div>
       </button>
     </div>
+    <div class="field"><label>Gdje si kupovao?</label><select id="finish-store"></select></div>
     <div class="finish-total-row">
       <span class="ftr-label">Ukupno potrošeno:</span>
       <span class="ftr-amt" id="finish-total-show">0.00 KM</span>
@@ -1132,7 +1144,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   <button class="sheet-item" onclick="sw('profil')"><span class="si-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Profil<small>Potrošnja po osobi</small></span></button>
   <button class="sheet-item" onclick="sw('catalog')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/></svg></span><span>Katalog<small>Proizvodi i cijene</small></span></button>
   <button class="sheet-item" onclick="sw('share')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></span><span>Dijeli<small>Pošalji listu porodici</small></span></button>
-  <div class="sheet-ver">Kupovina v<span id="app-version">1.8</span></div>
+  <div class="sheet-ver">Kupovina v<span id="app-version">1.9</span></div>
 </div>
 
 
@@ -1178,6 +1190,43 @@ try{const s=JSON.parse(localStorage.getItem(CK)||'null');if(s&&s.length){catalog
 let priceMemory={};
 try{priceMemory=JSON.parse(localStorage.getItem(MK)||'{}');}catch(e){}
 catalog.forEach(p=>{const k=p.name.toLowerCase();if(!priceMemory[k])priceMemory[k]={name:p.name,price:p.price,qty:p.qty,cat:p.cat};});
+// ── Cijene po prodavnici ──
+const STORES=[['Bingo','🔵 Bingo'],['Belamionix','⚪ Belamionix'],['DM','🔴 DM Drogerie'],['Konzum','🟠 Konzum'],['Mercator','🟢 Mercator'],['Pijaca','🟡 Pijaca']];
+const SPK='kup_sp_v1';
+let storePrices={};try{storePrices=JSON.parse(localStorage.getItem(SPK)||'{}')||{};}catch(e){}
+function saveSPLocal(){localStorage.setItem(SPK,JSON.stringify(storePrices));}
+// seed iz kataloga (t:0 = "iz kataloga")
+catalog.forEach(p=>{if(!p.store||!(p.price>0))return;const k=p.name.toLowerCase().trim();const e=storePrices[k]||(storePrices[k]={name:p.name,stores:{}});if(!e.stores[p.store])e.stores[p.store]={p:p.price,t:0};});
+saveSPLocal();
+function recordPrice(name,store,price){
+  price=parseFloat(price);if(!name||!store||!(price>0))return;
+  const k=name.toLowerCase().trim();const e=storePrices[k]||(storePrices[k]={name,stores:{}});
+  e.stores[store]={p:price,t:Date.now()};saveSPLocal();schedulePush();
+}
+function priceOptions(name){
+  const e=storePrices[(name||'').toLowerCase().trim()];if(!e)return[];
+  return Object.entries(e.stores).map(([st,v])=>({store:st,price:v.p,t:v.t})).sort((a,b)=>a.price-b.price);
+}
+function priceAge(t){if(!t)return 'iz kataloga';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'danas':d===1?'jučer':'prije '+d+' d';}
+function spToArr(){return Object.entries(storePrices).map(([k,v])=>({k,name:v.name,stores:v.stores}));}
+function mergeSP(arr){
+  toArr(arr).forEach(r=>{
+    if(!r||!r.k||!r.stores)return;
+    const e=storePrices[r.k]||(storePrices[r.k]={name:r.name,stores:{}});
+    Object.entries(r.stores).forEach(([st,v])=>{if(!e.stores[st]||(v.t||0)>(e.stores[st].t||0))e.stores[st]=v;});
+  });
+  saveSPLocal();
+}
+function applyEstimate(i){
+  if(i.manual)return;
+  const o=priceOptions(i.name);
+  const m=i.store?o.find(x=>x.store===i.store):o[0];
+  if(m){i.price=m.price;i.est=m.store;}
+}
+function fillStoreSelects(){
+  const opts='<option value="">Bilo koja</option>'+STORES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  ['in-store','scan-store','ie-store','finish-store'].forEach(id=>{const el=document.getElementById(id);if(el){const cur=el.value;el.innerHTML=opts;el.value=cur;}});
+}
 
 let items=[];try{items=JSON.parse(localStorage.getItem(SK)||'[]');}catch(e){}
 // history entries: {id, date, buyer, total, itemCount, items[], type:'shop'}
@@ -1221,7 +1270,7 @@ function setSyncStatus(status, label) {
 
 // ── LOCAL SAVES (always keep localStorage as offline fallback) ──
 function saveCatalog(){localStorage.setItem(CK,JSON.stringify(catalog))}
-function saveItems(){if(activeBuyer)items.forEach(i=>{if(!i.addedBy)i.addedBy=activeBuyer;});localStorage.setItem(SK,JSON.stringify(items));schedulePush();}
+function saveItems(){items.forEach(i=>{if(!i.pe){applyEstimate(i);i.pe=1;}});if(activeBuyer)items.forEach(i=>{if(!i.addedBy)i.addedBy=activeBuyer;});localStorage.setItem(SK,JSON.stringify(items));schedulePush();}
 function saveMem(){localStorage.setItem(MK,JSON.stringify(priceMemory))}
 function saveHistory(){localStorage.setItem(HSK,JSON.stringify(history));schedulePush();}
 function saveReceipts(){localStorage.setItem(RSK,JSON.stringify(receipts));schedulePush();}
@@ -1242,6 +1291,7 @@ async function pushToFirebase() {
       items: items.length ? items : null,
       history: history.length ? history : null,
       receipts: receipts.length ? receipts : null,
+      storePrices: spToArr(),
       lastUpdated: Date.now(),
       lastClient: CLIENT_ID,
       lastDevice: navigator.userAgent.includes('Mobile') ? 'Mobitel' : 'Računar'
@@ -1285,7 +1335,8 @@ let lastApplied=0;
 const toArr=v=>Array.isArray(v)?v.filter(Boolean):(v&&typeof v==='object'?Object.values(v):[]);
 function applyRemote(d){
   // null u bazi = prazna lista, pa se i praznjenje prenosi na drugi uređaj
-  items=toArr(d.items);saveItemsLocal();
+  items=toArr(d.items);items.forEach(i=>{i.pe=1;});saveItemsLocal();
+  if(d.storePrices)mergeSP(d.storePrices);
   history=toArr(d.history);saveHistoryLocal();
   receipts=toArr(d.receipts);saveReceiptsLocal();
   lastApplied=d.lastUpdated||lastApplied;
@@ -1444,7 +1495,7 @@ function byTag(label,who){return who?`<span class="item-by"><span class="by-dot"
 function itemCardHtml(item,i){
   const isU=item.priority==='urgent';
   const meta=item.checked?byTag('uzeo',item.checkedBy):byTag('dodao',item.addedBy);
-  return `<div class="item-card ${item.checked?'checked':''} ${isU?'urgent':''}" data-idx="${i}" onclick="toggleItem(${i})"><div class="chk">${item.checked?'✓':''}</div><div class="item-info"><div class="item-name">${isU?'<span class="priority-tag">HITNO</span> ':''}${esc(item.name)}</div>${item.qty?`<div class="item-qty">${esc(item.qty)}</div>`:''}${item.note?`<div class="item-note-text">💬 ${esc(item.note)}</div>`:''}${meta?`<div class="item-meta">${meta}</div>`:''}</div>${item.price?`<div class="item-price-tag">${parseFloat(item.price).toFixed(2)} KM</div>`:''}<button class="item-del" onclick="delItem(event,${i})" aria-label="Ukloni">✕</button></div>`;
+  return `<div class="item-card ${item.checked?'checked':''} ${isU?'urgent':''}" data-idx="${i}" onclick="toggleItem(${i})"><div class="chk">${item.checked?'✓':''}</div><div class="item-info"><div class="item-name">${isU?'<span class="priority-tag">HITNO</span> ':''}${esc(item.name)}</div>${item.qty?`<div class="item-qty">${esc(item.qty)}</div>`:''}${item.note?`<div class="item-note-text">💬 ${esc(item.note)}</div>`:''}${meta?`<div class="item-meta">${meta}</div>`:''}</div>${item.price?`<div class="item-price-tag">${item.est?'<span class="est-mark">≈</span>':''}${parseFloat(item.price).toFixed(2)} KM${item.est?`<small class="est-store">${esc(item.est)}</small>`:''}</div>`:''}<button class="item-del" onclick="delItem(event,${i})" aria-label="Ukloni">✕</button></div>`;
 }
 function groupHtml(key,icon,name,entries,done){
   const col=collapsedCats.has(key);
@@ -1458,8 +1509,16 @@ function openItemEdit(i){
   document.getElementById('ie-price').value=it.price||'';
   document.getElementById('ie-note').value=it.note||'';
   document.getElementById('ie-urgent').checked=it.priority==='urgent';
+  document.getElementById('ie-store').value=it.store||'';
+  renderIePrices(it.name);
   document.getElementById('item-modal').classList.add('visible');
 }
+function renderIePrices(name){
+  const o=priceOptions(name),el=document.getElementById('ie-prices');
+  const min=o.length?o[0].price:0;
+  el.innerHTML=o.length?'<div class="ie-prices-t">Poznate cijene (tap za odabir)</div>'+o.map(x=>`<button type="button" class="price-chip${x.price===min?' best':''}" onclick="pickStorePrice('${x.store}',${x.price})"><b>${esc(x.store)}</b> ${x.price.toFixed(2)} KM<small>${priceAge(x.t)}</small></button>`).join(''):'';
+}
+function pickStorePrice(st,price){document.getElementById('ie-store').value=st;document.getElementById('ie-price').value=price.toFixed(2);}
 function closeItemEdit(){document.getElementById('item-modal').classList.remove('visible');editIdx=null;}
 function saveItemEdit(){
   const it=items[editIdx];if(!it)return closeItemEdit();
@@ -1469,7 +1528,9 @@ function saveItemEdit(){
   it.price=parseFloat(document.getElementById('ie-price').value)||0;
   it.note=document.getElementById('ie-note').value.trim();
   it.priority=document.getElementById('ie-urgent').checked?'urgent':'normal';
-  if(it.price>0)remem(it.name,it.price,it.qty,it.cat);
+  it.store=document.getElementById('ie-store').value;
+  it.manual=true;delete it.est;
+  if(it.price>0){remem(it.name,it.price,it.qty,it.cat);recordPrice(it.name,it.store,it.price);}
   saveItems();closeItemEdit();renderList();toast('💾 Sačuvano');
 }
 function delItem(e,i){e.stopPropagation();removeItemAt(i);}
@@ -1480,6 +1541,7 @@ function delItem(e,i){e.stopPropagation();removeItemAt(i);}
 function openFinish(){
   finishBuyer=activeBuyer||'';
   document.getElementById('finish-who').textContent=finishBuyer;
+  document.getElementById('finish-store').value=localStorage.getItem('kup_laststore_v1')||'';
   document.getElementById('finish-total-show').textContent=items.reduce((s,i)=>s+(parseFloat(i.price)||0),0).toFixed(2)+' KM';
   applyFinishBuyerUI();
   document.getElementById('finish-modal').classList.add('visible');
@@ -1495,6 +1557,8 @@ function confirmFinish(){
   if(!finishBuyer)return;
   const total=items.reduce((s,i)=>s+(parseFloat(i.price)||0),0);
   history.unshift({id:Date.now(),date:new Date().toISOString(),buyer:finishBuyer,total,itemCount:items.length,items:items.map(i=>({name:i.name,price:parseFloat(i.price)||0,cat:i.cat||'ostalo'})),type:'shop'});
+  const fs=document.getElementById('finish-store').value;
+  if(fs){localStorage.setItem('kup_laststore_v1',fs);items.filter(i=>i.checked&&i.price>0&&(!i.est||i.est===fs||i.manual)).forEach(i=>recordPrice(i.name,i.store||fs,i.price));}
   saveHistory();activeBuyer=finishBuyer;saveBuyer();items=[];saveItems();closeFinish();renderList();
   updatePresence(true);
   toast('✅ Kupovina sačuvana! '+(finishBuyer==='Nedim'?'💚':'💗'));
@@ -1807,7 +1871,8 @@ function addItem(){
   const store=document.getElementById('in-store').value||'';
   const note=document.getElementById('in-note').value.trim();
   if(!name){toast('Upiši naziv!');return;}
-  items.push({name,qty,price,cat,store,checked:false,id:Date.now(),priority:addPriority,note});saveItems();
+  items.push({name,qty,price,cat,store,checked:false,id:Date.now(),priority:addPriority,note,manual:price>0});saveItems();
+  recordPrice(name,store,price);
   if(price>0)remem(name,price,qty,cat);
   document.getElementById('in-name').value='';document.getElementById('in-qty').value='';document.getElementById('in-price').value='';document.getElementById('in-note').value='';
   document.getElementById('mem-note').style.display='none';document.getElementById('ac-list').style.display='none';
@@ -1827,7 +1892,7 @@ function renderQaSug(){
   const have=new Set(items.filter(i=>!i.checked).map(i=>i.name.toLowerCase()));
   const m=Object.values(priceMemory).filter(x=>x.name.toLowerCase().includes(q)&&!have.has(x.name.toLowerCase()))
     .sort((a,b)=>(b.name.toLowerCase().startsWith(q))-(a.name.toLowerCase().startsWith(q))).slice(0,6);
-  el.innerHTML=m.map(x=>`<button type="button" class="qa-chip" data-n="${esc(x.name)}" onmousedown="event.preventDefault()" onclick="addMemItem(this.dataset.n)">${esc(x.name)}${x.price?` <small>${(+x.price).toFixed(2)}</small>`:''}</button>`).join('');
+  el.innerHTML=m.map(x=>`<button type="button" class="qa-chip" data-n="${esc(x.name)}" onmousedown="event.preventDefault()" onclick="addMemItem(this.dataset.n)">${esc(x.name)}${(()=>{const o=priceOptions(x.name)[0];return o?` <small>${o.price.toFixed(2)} · ${esc(o.store)}</small>`:(x.price?` <small>${(+x.price).toFixed(2)}</small>`:'');})()}</button>`).join('');
 }
 function addMemItem(name){
   const m=priceMemory[name.toLowerCase()];if(!m)return;
@@ -1868,6 +1933,11 @@ function addFromCatalog(idx){
 // ════════════════════════════════════════════════
 //  CATALOG
 // ════════════════════════════════════════════════
+function catHint(p){
+  const o=priceOptions(p.name);if(o.length<2)return'';
+  const b=o[0];if(b.store===p.store||b.price>=p.price)return'';
+  return `<div class="cat-better">Jeftinije: ${esc(b.store)} ${b.price.toFixed(2)} KM</div>`;
+}
 function renderCatalog(){
   const container=document.getElementById('catalog-content');
   const groups={};catalog.forEach((p,i)=>{if(!groups[p.cat])groups[p.cat]=[];groups[p.cat].push({p,i});});
@@ -1881,7 +1951,7 @@ function renderCatalog(){
     if(stores.length===1&&stores[0]==='DM'){sl='DM';sc='store-dm';}
     else if(stores.length===1&&stores[0]==='Bingo'){sl='Bingo';sc='store-bingo';}
     html+=`<div class="cat-section"><div class="cat-section-hdr"><span class="cat-section-icon">${m.icon}</span><span class="cat-section-name">${m.name}</span><span class="cat-section-store ${sc}">${sl}</span></div><div class="cat-prod-grid">`;
-    groups[cat].forEach(({p,i})=>{html+=`<div class="cat-prod"><div class="cat-prod-info"><div class="cat-prod-name">${esc(p.name)}</div><div class="cat-prod-qty">${esc(p.qty||'')}${p.store?' · '+esc(p.store):''}</div></div><span class="cat-prod-price">${p.price.toFixed(2)} KM</span><button class="cat-prod-edit" onclick="openEdit(${i})">✏️</button><button class="cat-prod-add" id="cat-add-${i}" onclick="addFromCatalog(${i})">+</button></div>`;});
+    groups[cat].forEach(({p,i})=>{html+=`<div class="cat-prod"><div class="cat-prod-info"><div class="cat-prod-name">${esc(p.name)}</div><div class="cat-prod-qty">${esc(p.qty||'')}${p.store?' · '+esc(p.store):''}</div>${catHint(p)}</div><span class="cat-prod-price">${p.price.toFixed(2)} KM</span><button class="cat-prod-edit" onclick="openEdit(${i})">✏️</button><button class="cat-prod-add" id="cat-add-${i}" onclick="addFromCatalog(${i})">+</button></div>`;});
     html+=`</div></div>`;
   });
   container.innerHTML=html;
@@ -1891,7 +1961,7 @@ function closeEdit(){document.getElementById('edit-modal').classList.remove('vis
 function saveEdit(){
   if(editKey===null)return;const p=catalog[editKey];
   catalog[editKey].qty=document.getElementById('edit-qty').value.trim();catalog[editKey].price=parseFloat(document.getElementById('edit-price').value)||0;
-  saveCatalog();remem(p.name,catalog[editKey].price,catalog[editKey].qty,p.cat);closeEdit();renderCatalog();toast('💾 Ažurirano!');
+  saveCatalog();remem(p.name,catalog[editKey].price,catalog[editKey].qty,p.cat);recordPrice(p.name,p.store,catalog[editKey].price);closeEdit();renderCatalog();toast('💾 Ažurirano!');
 }
 
 // ════════════════════════════════════════════════
@@ -2199,7 +2269,14 @@ async function startOCR(imageData){
   document.getElementById('scan-save-btn').disabled=false;
 }
 
+function detectStore(text){
+  const t=text.toLowerCase();
+  if(/bingo/.test(t))return'Bingo';if(/bel+a?mionix|bellamionix/.test(t))return'Belamionix';
+  if(/\bdm\b|drogerie/.test(t))return'DM';if(/konzum/.test(t))return'Konzum';if(/mercator/.test(t))return'Mercator';
+  return'';
+}
 function parseReceiptText(text){
+  const ds=detectStore(text);if(ds)document.getElementById('scan-store').value=ds;
   const lines=text.split('\n').map(l=>l.trim()).filter(l=>l.length>2);
   scanParsedItems=[];
   // Common receipt patterns: item name followed by price
@@ -2325,13 +2402,15 @@ function saveScanItems(){
         checked:false,
         id:Date.now()+Math.random(),
         priority:'normal',
-        note:''
+        note:'',
+        manual:true
       });
       added++;
     }
     // Update price memory
     if(item.price>0){
       remem(item.name,item.price,item.qty||'',item.cat||'ostalo');
+      recordPrice(item.name,store,item.price);
     }
   });
 
@@ -2385,6 +2464,8 @@ function quickAdd(name){
 // ════════════════════════════════════════════════
 //  INIT
 // ════════════════════════════════════════════════
+items.forEach(i=>{i.pe=1;});
+fillStoreSelects();
 applyTheme();
 initVoice();
 requestNotifPermission();
