@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Kupovina — Porodica Ćehić</title>
 <link rel="manifest" href="manifest.json">
-<meta name="app-version" content="1.6">
+<meta name="app-version" content="1.8">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -472,15 +472,6 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 .scan-btn.ok{background:var(--accent2);color:#000}
 .scan-btn.cancel{background:var(--surface2);color:var(--muted)}
 
-/* ── SMART SUGGESTIONS ── */
-.suggestions-bar{background:linear-gradient(135deg,#0f1a2a,#0a1020);border:1px solid var(--accent3);border-radius:12px;padding:10px 13px;margin-bottom:11px;overflow:hidden}
-.sug-title{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent3);margin-bottom:7px;font-weight:700}
-.sug-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.sug-scroll::-webkit-scrollbar{display:none}
-.sug-chip{flex-shrink:0;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
-.sug-chip:hover{border-color:var(--accent3);background:rgba(53,200,245,.08)}
-.sug-name{font-size:.72rem;color:var(--text);white-space:nowrap}
-.sug-days{font-size:.56rem;color:var(--muted);white-space:nowrap}
 
 /* ── PRESENCE ── */
 .presence-bar{display:flex;align-items:center;gap:6px;padding:2px 18px;min-height:0}
@@ -503,7 +494,6 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 body.light{--bg:#f5f5f5;--surface:#fff;--surface2:#eee;--surface3:#e0e0e0;--text:#1a1a1a;--muted:#6b6b6b;--border:#ddd;--checked:#e8f5e0}
 body.light .sync-bar{background:#fff;border-bottom-color:#ddd}
 body.light .tabs{background:#f5f5f5}
-body.light .suggestions-bar{background:linear-gradient(135deg,#e8f4fd,#dbeef8);border-color:var(--accent3)}
 
 
 /* ══════════════════════════════════════
@@ -658,11 +648,6 @@ body.light .nav-item.active::before{background:#4a6a00}
 .tl-meta{font-size:.74rem}
 .cb-row,.tl-item{padding:12px 14px}
 
-/* suggestions */
-.sug-title{font-size:.72rem}
-.sug-chip{padding:8px 13px}
-.sug-name{font-size:.86rem}
-.sug-days{font-size:.7rem}
 .presence-indicator{font-size:.74rem}
 
 /* shopping hero + meta */
@@ -725,6 +710,38 @@ body{max-width:480px;overflow-x:clip;min-height:100vh;min-height:100dvh}
   .page{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 16px)}
   .modal,.edit-modal,.finish-modal{max-height:92vh;overflow-y:auto}
 }
+.msg-btn{position:relative}
+.msg-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+.msg-dot,.sheet-badge{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent2);color:#fff;font-size:.68rem;font-weight:800;align-items:center;justify-content:center}
+.msg-dot{position:absolute;top:-4px;right:-4px}
+.msg-dot.on,.sheet-badge.on{display:flex}
+.sheet-badge{margin-left:auto}
+.nav-item.has-badge::after{content:'';position:absolute;top:8px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:var(--accent2);border:2px solid var(--bg)}
+.chat-list{display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
+.chat-day{text-align:center;font-size:.72rem;color:var(--muted);margin:10px 0 4px}
+.chat-row{display:flex}
+.chat-row.mine{justify-content:flex-end}
+.chat-bubble{max-width:82%;padding:9px 13px;border-radius:16px;font-size:.98rem;line-height:1.35;word-break:break-word;background:var(--surface);border:1px solid var(--border);-webkit-user-select:text;user-select:text}
+.chat-row.mine .chat-bubble{background:var(--accent);color:#000;border-color:var(--accent);border-bottom-right-radius:5px}
+.chat-row.theirs .chat-bubble{border-bottom-left-radius:5px}
+.chat-from{font-size:.72rem;font-weight:700;margin-bottom:2px}
+.chat-time{font-size:.66rem;opacity:.6;text-align:right;margin-top:3px}
+.chat-composer{position:sticky;bottom:calc(var(--nav-h) + var(--safe-b));background:var(--bg);padding:8px 0 6px;margin-top:6px;z-index:5}
+.chat-quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chat-quick::-webkit-scrollbar{display:none}
+.chat-quick .qa-chip{flex-shrink:0;white-space:nowrap}
+.chat-form{display:flex;gap:8px}
+.chat-form input{flex:1;min-width:0;padding:13px 14px;min-height:50px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font-family:inherit;font-size:1rem;outline:none}
+.chat-form input:focus{border-color:var(--accent)}
+@media (max-width:440px){
+  .header{padding:12px 14px 8px}
+  .logo{width:34px;height:34px;border-radius:10px}.logo svg{width:19px;height:19px}
+  .hav,.theme-toggle{width:36px;height:36px;font-size:.9rem}
+  .header h1{font-size:1.2rem;gap:8px}
+  .header-avatars{gap:4px!important}
+  .header-avatars .hav.n{margin-right:-6px}
+}
+@media (max-width:360px){.logo{display:none}.hav,.theme-toggle{width:32px;height:32px}.header h1 .fam{display:none}}
 /* app-like */
 html{overscroll-behavior-y:none}
 body{-webkit-touch-callout:none}
@@ -780,6 +797,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     <span class="fam">Porodica Ćehić</span></span>
   </h1>
   <div class="header-avatars" style="gap:6px;align-items:center">
+    <button class="theme-toggle msg-btn" id="msg-btn" onclick="sw('poruke')" aria-label="Poruke"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="msg-dot" id="msg-dot"></span></button>
     <button class="theme-toggle" onclick="toggleTheme()" title="Svijetli/tamni mod" id="theme-btn">☀️</button>
     <button class="hav n" id="hav-nedim" onclick="selectBuyer('Nedim')" title="Profil: Nedim" aria-label="Profil Nedim">N</button>
     <button class="hav a" id="hav-azra" onclick="selectBuyer('Azra')" title="Profil: Azra" aria-label="Profil Azra">A</button>
@@ -805,7 +823,6 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
       <div class="lb-rem-amt" id="lb-rem">0.00 KM</div>
     </div>
   </div>
-  <div id="suggestions-section"></div>
   <form class="quick-add" id="quick-add" onsubmit="return addSpisak(event)" autocomplete="off">
     <input type="text" id="qa-input" placeholder="Šta treba kupiti? (više: zarezom)" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" onpaste="onSpisakPaste(event)" oninput="renderQaSug()"/>
     <button type="submit" class="qa-btn" aria-label="Dodaj" onmousedown="event.preventDefault()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -962,6 +979,19 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   <div id="catalog-content"></div>
 </div>
 
+<!-- ═══ PORUKE ═══ -->
+<div class="page" id="page-poruke">
+  <div class="racuni-top"><h2>💬 Poruke</h2><p id="chat-sub">Poruke za porodicu</p></div>
+  <div class="chat-list" id="chat-list"></div>
+  <div class="chat-composer">
+    <div class="chat-quick" id="chat-quick"></div>
+    <form class="chat-form" onsubmit="return sendMsg(event)" autocomplete="off">
+      <input type="text" id="chat-input" maxlength="300" placeholder="Napiši poruku…" enterkeyhint="send" autocomplete="off"/>
+      <button type="submit" class="qa-btn" aria-label="Pošalji"><svg viewBox="0 0 24 24"><path d="M5 12l14-7-5 14-2-6z"/></svg></button>
+    </form>
+  </div>
+</div>
+
 <!-- ═══ SHARE ═══ -->
 <div class="page" id="page-share">
   <div class="share-card">
@@ -1098,10 +1128,11 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 <div class="sheet-ov" id="more-ov" onclick="closeMore()"></div>
 <div class="sheet" id="more-sheet" role="dialog" aria-label="Više opcija">
   <div class="sheet-grip"></div>
+  <button class="sheet-item" onclick="sw('poruke')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span>Poruke<small>Piši drugom članu porodice</small></span><span class="sheet-badge" id="sheet-badge"></span></button>
   <button class="sheet-item" onclick="sw('profil')"><span class="si-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span>Profil<small>Potrošnja po osobi</small></span></button>
   <button class="sheet-item" onclick="sw('catalog')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/></svg></span><span>Katalog<small>Proizvodi i cijene</small></span></button>
   <button class="sheet-item" onclick="sw('share')"><span class="si-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg></span><span>Dijeli<small>Pošalji listu porodici</small></span></button>
-  <div class="sheet-ver">Kupovina v<span id="app-version">1.6</span></div>
+  <div class="sheet-ver">Kupovina v<span id="app-version">1.8</span></div>
 </div>
 
 
@@ -1300,6 +1331,7 @@ async function initFirebase() {
     }
     startRealtimeSync();
     listenPresence();
+    listenMessages();
     if(activeBuyer)updatePresence(true);
   } catch(e) {
     setSyncStatus('offline', '📴 Offline — lokalni podaci');
@@ -1328,7 +1360,7 @@ function toggleMore(){
 function sw(tab){
   closeMore();
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  const group=['profil','catalog','share'].includes(tab)?'more':tab;
+  const group=['profil','catalog','share','poruke'].includes(tab)?'more':tab;
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.tab===group));
   document.getElementById('page-'+tab).classList.add('active');
   window.scrollTo({top:0});
@@ -1338,6 +1370,7 @@ function sw(tab){
   else if(tab==='profil')renderProfile();
   else if(tab==='catalog')renderCatalog();
   else if(tab==='share')renderSharePrev();
+  else if(tab==='poruke')openChat();
 }
 
 // ════════════════════════════════════════════════
@@ -1346,7 +1379,7 @@ function sw(tab){
 function selectBuyer(b){
   activeBuyer=b;activeProfile=b;saveBuyer();updatePresence(true);
   document.getElementById('who-modal').classList.remove('visible');
-  updateBuyerUI();renderList();
+  updateBuyerUI();renderList();updateMsgBadge();
   if(document.getElementById('page-profil').classList.contains('active'))setProfile(b);
   toast((b==='Nedim'?'💚 Nedim':'💗 Azra')+' — aktivan profil');
 }
@@ -1376,7 +1409,6 @@ function renderList(){
   document.getElementById('lb-fill').style.width=pct+'%';
   document.getElementById('view-cat').classList.toggle('active',listView==='cat');
   document.getElementById('view-store').classList.toggle('active',listView==='store');
-  renderSuggestions();
   if(!items.length){c.innerHTML='<div class="empty-state"><div class="icon">🛒</div><p>Spisak je prazan.<br>Upiši šta treba kupiti — druga osoba to vidi odmah.</p></div>';return;}
   const entries=items.map((item,i)=>({item,i}));
   const todo=entries.filter(e=>!e.item.checked).sort((a,b)=>(b.item.priority==='urgent')-(a.item.priority==='urgent'));
@@ -1951,46 +1983,6 @@ function setPriority(p){
 }
 
 // ════════════════════════════════════════════════
-//  SMART SUGGESTIONS
-// ════════════════════════════════════════════════
-function getSuggestions(){
-  const itemFreq={};const now=new Date();
-  history.forEach(h=>{
-    (h.items||[]).forEach(it=>{
-      const key=it.name.toLowerCase();
-      if(!itemFreq[key])itemFreq[key]={name:it.name,dates:[],count:0,cat:it.cat,lastPrice:it.price};
-      itemFreq[key].dates.push(new Date(h.date));
-      itemFreq[key].count++;
-      if(it.price)itemFreq[key].lastPrice=it.price;
-    });
-  });
-  const currentNames=new Set(items.map(i=>i.name.toLowerCase()));
-  return Object.values(itemFreq)
-    .filter(f=>f.count>=2&&!currentNames.has(f.name.toLowerCase()))
-    .map(f=>{
-      const lastDate=f.dates.sort((a,b)=>b-a)[0];
-      const daysSince=Math.floor((now-lastDate)/(1000*60*60*24));
-      const avgInterval=f.dates.length>1?f.dates.sort((a,b)=>a-b).reduce((sum,d,i,arr)=>i===0?0:sum+(d-arr[i-1])/(1000*60*60*24),0)/(f.dates.length-1):30;
-      return{...f,daysSince,avgInterval,score:daysSince/Math.max(avgInterval,1)};
-    })
-    .filter(f=>f.daysSince>=3)
-    .sort((a,b)=>b.score-a.score)
-    .slice(0,8);
-}
-function renderSuggestions(){
-  const el=document.getElementById('suggestions-section');if(!el)return;
-  const suggestions=getSuggestions();
-  if(!suggestions.length){el.innerHTML='';return;}
-  el.innerHTML='<div class="suggestions-bar"><div class="sug-title">💡 Možda trebate</div><div class="sug-scroll">'+suggestions.map(s=>'<div class="sug-chip" onclick="addSuggestion(\''+esc(s.name).replace(/'/g,"\\'")+'\')">'+'<span class="sug-name">'+esc(s.name)+'</span><span class="sug-days">'+s.daysSince+'d</span></div>').join('')+'</div></div>';
-}
-function addSuggestion(name){
-  const mem=priceMemory[name.toLowerCase()];
-  if(items.find(i=>i.name.toLowerCase()===name.toLowerCase()&&!i.checked)){toast('Već na listi!');return;}
-  items.push({name:mem?mem.name:name,qty:mem?mem.qty:'',price:mem?mem.price:0,cat:mem?mem.cat:'ostalo',store:'',checked:false,id:Date.now(),priority:'normal',note:''});
-  saveItems();renderList();toast('✓ '+name);
-}
-
-// ════════════════════════════════════════════════
 //  PRESENCE (Who is shopping)
 // ════════════════════════════════════════════════
 function updatePresence(isShopping){
@@ -1999,6 +1991,76 @@ function updatePresence(isShopping){
     active:true,shopping:isShopping,lastSeen:Date.now(),
     device:navigator.userAgent.includes('Mobile')?'Mobitel':'Računar'
   }).catch(()=>{});
+}
+// ═══════════════════════════════════════
+//  PORUKE
+// ═══════════════════════════════════════
+let messages=[],lastRead=parseInt(localStorage.getItem('kup_msgread_v1')||'0'),msgInit=false;
+const QUICK_MSGS=['Šta još treba?','Gotovo, idem kući ✓','Kasnim malo','Ima li nešto drugo?'];
+function otherUser(){return activeBuyer==='Nedim'?'Azra':'Nedim';}
+function unreadCount(){return messages.filter(m=>m.from!==activeBuyer&&m.ts>lastRead).length;}
+function updateMsgBadge(){
+  const n=unreadCount();
+  document.getElementById('msg-dot').textContent=n>9?'9+':(n||'');
+  document.getElementById('msg-dot').classList.toggle('on',n>0);
+  const b=document.getElementById('sheet-badge');b.textContent=n||'';b.classList.toggle('on',n>0);
+  document.querySelector('[data-tab=more]').classList.toggle('has-badge',n>0);
+}
+function renderChat(){
+  const el=document.getElementById('chat-list');if(!el)return;
+  document.getElementById('chat-sub').textContent=activeBuyer?'Razgovor: '+activeBuyer+' ↔ '+otherUser():'Odaberi profil';
+  if(!messages.length){el.innerHTML='<div class="empty-state"><div class="icon">💬</div><p>Nema poruka.<br>Pošalji prvu — druga osoba je vidi odmah.</p></div>';return;}
+  let last='';
+  el.innerHTML=messages.map(m=>{
+    const d=new Date(m.ts),day=fmtDate(d.toISOString());
+    const sep=day!==last?`<div class="chat-day">${day}</div>`:'';last=day;
+    const mine=m.from===activeBuyer;
+    return sep+`<div class="chat-row ${mine?'mine':'theirs'}"><div class="chat-bubble" style="${mine?'':'border-color:'+(BY_COL[m.from]||'var(--border)')}">${mine?'':`<div class="chat-from" style="color:${BY_COL[m.from]||'var(--muted)'}">${esc(m.from)}</div>`}${esc(m.text)}<div class="chat-time">${fmtTime(d.toISOString())}</div></div></div>`;
+  }).join('');
+}
+function openChat(){
+  document.getElementById('chat-quick').innerHTML=QUICK_MSGS.map(q=>`<button type="button" class="qa-chip" data-m="${esc(q)}" onclick="sendMsgText(this.dataset.m)">${esc(q)}</button>`).join('');
+  renderChat();markRead();
+  setTimeout(()=>window.scrollTo({top:document.body.scrollHeight}),60);
+}
+function markRead(){
+  const t=messages.reduce((a,m)=>Math.max(a,m.ts),0);
+  if(t>lastRead){lastRead=t;localStorage.setItem('kup_msgread_v1',String(t));}
+  updateMsgBadge();
+}
+function sendMsgText(text){
+  text=(text||'').trim().slice(0,300);
+  if(!text)return false;
+  if(!activeBuyer){document.getElementById('who-modal').classList.add('visible');return false;}
+  if(!syncEnabled){toast('⚠️ Poruke traže internet vezu');return false;}
+  db.ref(ROOT+'/messages').push({from:activeBuyer,text,ts:Date.now()}).catch(()=>toast('⚠️ Poruka nije poslana'));
+  if(navigator.vibrate)navigator.vibrate(8);
+  return true;
+}
+function sendMsg(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  const el=document.getElementById('chat-input');
+  if(sendMsgText(el.value)){el.value='';}
+  el.focus();return false;
+}
+function listenMessages(){
+  if(!syncEnabled)return;
+  db.ref(ROOT+'/messages').limitToLast(60).on('value',snap=>{
+    const v=snap.val()||{};
+    const prevN=unreadCount();
+    messages=Object.values(v).filter(m=>m&&m.text).sort((a,b)=>a.ts-b.ts);
+    const onChat=document.getElementById('page-poruke').classList.contains('active');
+    if(onChat){renderChat();markRead();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),30);}
+    else{
+      updateMsgBadge();
+      const n=unreadCount();
+      if(msgInit&&n>prevN){
+        const m=[...messages].reverse().find(x=>x.from!==activeBuyer);
+        if(m){toast('💬 '+m.from+': '+m.text.slice(0,40));showNotification('Poruka od '+m.from,m.text);if(navigator.vibrate)navigator.vibrate([60,40,60]);}
+      }
+    }
+    msgInit=true;
+  });
 }
 function listenPresence(){
   if(!syncEnabled)return;
