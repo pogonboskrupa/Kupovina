@@ -16,10 +16,11 @@ self.addEventListener('install', e => {
   );
 });
 
+// Domena je zajednička za više aplikacija: briše se samo vlastiti keš.
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k.startsWith('kupovina-') && k !== CACHE_NAME).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
